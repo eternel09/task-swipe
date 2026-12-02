@@ -1,4 +1,4 @@
-import { CalendarDays, LayoutDashboard, List, ListChecks, Settings as SettingsIcon } from "lucide-react";
+import { CalendarDays, LayoutDashboard, List, ListChecks, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { isOpen } from "./domain/lifecycle";
 import { fmtDate } from "./domain/util";
 import { Presentation } from "./present/Presentation";
@@ -47,6 +47,7 @@ export function App() {
         <div className="ml-auto flex items-center gap-2.5 text-[13px] leading-tight text-ink-2">
           <div className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-brand-soft font-medium text-brand">{initials(settings.roleLabel)}</div>
           <div className="max-[640px]:hidden"><b className="block font-medium text-ink">{settings.roleLabel}</b>{settings.roleSubLabel}</div>
+          {hub.signOut && <button className="btn sm ml-1" onClick={hub.signOut}><LogOut {...ICON} />Sign out</button>}
         </div>
       </header>
 

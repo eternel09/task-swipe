@@ -7,5 +7,6 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 export default defineConfig({
   plugins: [react(), viteSingleFile()],
   build: { target: "es2020", assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 5000 },
+  server: { proxy: { "/api": "http://localhost:3000" } },
   test: { environment: "node", include: ["tests/**/*.test.ts"] },
 });

@@ -2,11 +2,15 @@
 
 Application de suivi des problèmes techniques et des évolutions qui impactent les clients, pour la responsable *Product & Sales Quality* du Cash Management. Chaque information est saisie une seule fois ; les indicateurs, les priorités, les revues datées et le mode Présentation pour l'ExCo en sont dérivés automatiquement.
 
-- **100 % local et hors ligne** : aucun appel réseau, aucune télémétrie. Les données restent dans le navigateur (IndexedDB).
-- **Un seul fichier** : `release/client-impact-hub.html`, à ouvrir par double-clic dans Chrome ou Edge.
+L'application existe en deux modes, à partir du même code :
+
+- **Serveur avec base partagée** : accessible à une adresse web, connexion par mot de passe, données communes à tous les utilisateurs (SQLite). Voir [DEPLOY.md](DEPLOY.md).
+- **Fichier local** : `release/client-impact-hub.html`, à ouvrir par double-clic dans Chrome ou Edge. 100 % hors ligne, aucun appel réseau, données dans le navigateur (IndexedDB).
+
+Le mode est détecté au démarrage : servie par le serveur, l'application utilise la base partagée ; ouverte comme fichier, elle reste locale.
 - **Interface en anglais** (langue de l'ExCo) ; les contenus restent dans leur langue de saisie.
 
-## Utiliser l'application
+## Utiliser l'application en fichier local
 
 1. Copier `release/client-impact-hub.html` sur le poste et l'ouvrir dans Chrome ou Edge.
 2. Au premier lancement, choisir **Import Excel tracker** ou **Load demo data** (portefeuille fictif).
@@ -67,23 +71,26 @@ npm test
 npm run build
 ```
 
-`npm run build` vérifie les types, produit `dist/client-impact-hub.html` (JS, CSS et police Jost intégrés), contrôle qu'il ne contient aucune référence externe, puis le copie dans `release/`.
+`npm run build` vérifie les types, produit `dist/client-impact-hub.html` (JS, CSS et police Jost intégrés), contrôle qu'il ne contient aucune référence externe, puis le copie dans `release/`. Il produit aussi `dist/server.mjs`, le serveur autonome (`npm start`).
+
+Pour développer en mode serveur : `npm run build` une fois, `npm run dev:server` (avec `ADMIN_PASSWORD` et `AUTH_SECRET` définis), puis `npm run dev` ; Vite relaie `/api` vers le port 3000.
 
 ### Structure
 
 ```
 src/
   domain/    modèle, cycle de vie, alertes, journal automatique, indicateurs, comparaison de revues, opérations métier
-  data/      interface Repository + implémentations Dexie (IndexedDB) et mémoire, sauvegarde JSON
+  data/      interface Repository + implémentations Dexie (IndexedDB), API (serveur) et mémoire, sauvegarde JSON
   excel/     normalisation, import (aperçu puis validation), export
   state/     store React et routage par hash (compatible file://)
   ui/ charts/ screens/ present/   composants, graphiques SVG faits main, écrans, mode Présentation
+server/      serveur HTTP (sessions par mot de passe, validation Zod) et Repository SQLite
 tests/       Vitest : règles métier, contrat du repository (mémoire et Dexie), normalisation et mapping Excel
 ```
 
-### Préparé pour la V2
+### Architecture
 
-L'interface ne connaît que `Repository` (`src/data/repository.ts`). Pour passer en multi-utilisateurs, écrire une implémentation qui appelle une API et la brancher dans `src/main.tsx` ; les écrans et les règles métier ne changent pas. Comptes, rôles, notifications, intégration ServiceNow et suggestion automatique du résumé exécutif sont hors périmètre V1.
+L'interface ne connaît que `Repository` (`src/data/repository.ts`). `src/main.tsx` choisit l'implémentation : `ApiRepository` quand la page est servie par le serveur, `DexieRepository` sinon. Le serveur expose les mêmes opérations sur SQLite et valide chaque écriture avec les schémas Zod du front. Comptes et rôles individuels, notifications, intégration ServiceNow et suggestion automatique du résumé exécutif restent hors périmètre.
 
 ### Notes techniques
 

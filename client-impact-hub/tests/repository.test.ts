@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeBackup, parseBackup } from "../src/data/backup";
 import { DexieRepository } from "../src/data/dexieRepository";
 import { MemoryRepository } from "../src/data/memoryRepository";
+import { SqliteRepository } from "../server/sqliteRepository";
 import type { Repository } from "../src/data/repository";
 import { buildDemo } from "../src/domain/demo";
 import { addAction, addRefValue, createItem, removeRefValue, renameRefValue, setHold, startReview, toggleAction, updateItem } from "../src/domain/ops";
@@ -11,6 +12,7 @@ let n = 0;
 const repos: [string, () => Repository][] = [
   ["memory", () => new MemoryRepository()],
   ["dexie", () => new DexieRepository(`test-${n++}`)],
+  ["sqlite", () => new SqliteRepository(":memory:")],
 ];
 
 describe.each(repos)("repository contract (%s)", (_name, make) => {

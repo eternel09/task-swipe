@@ -182,7 +182,7 @@ export function SettingsScreen() {
     await hub.run((r) => r.replaceAll(buildDemo()), "Demo data loaded");
   };
   const erase = async () => {
-    if (!(await hub.confirm({ title: "Erase all data?", body: `This deletes ${counts}, the journal, actions, referentials and settings from this browser. It cannot be undone without a backup.`, action: "Erase everything" }))) return;
+    if (!(await hub.confirm({ title: "Erase all data?", body: `This deletes ${counts}, the journal, actions, referentials and settings ${hub.shared ? "from the shared database, for every user" : "from this browser"}. It cannot be undone without a backup.`, action: "Erase everything" }))) return;
     hub.setViewedId(null);
     await hub.run((r) => r.replaceAll(emptyDataSet()), "All data erased");
   };
@@ -192,7 +192,7 @@ export function SettingsScreen() {
       <header className="top">
         <div>
           <h1>Settings</h1>
-          <p>Everything stays in this browser, on this computer. Nothing is sent anywhere.</p>
+          <p>{hub.shared ? "Data is stored on your organisation's server and shared by everyone who signs in." : "Everything stays in this browser, on this computer. Nothing is sent anywhere."}</p>
         </div>
       </header>
 
@@ -228,7 +228,7 @@ export function SettingsScreen() {
             <input ref={jsonInput} type="file" accept=".json,application/json" hidden onChange={(e) => { restore(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="mt-1 flex flex-wrap items-center gap-3 border-t border-line pt-3">
               <button className="btn danger min-w-[190px] !justify-start" onClick={erase}><Trash2 {...ICON} />Erase all data</button>
-              <span className="text-[13.5px] text-ink-2">Removes everything from this browser.</span>
+              <span className="text-[13.5px] text-ink-2">{hub.shared ? "Removes everything from the shared database, for everyone." : "Removes everything from this browser."}</span>
             </div>
           </div>
         </section>
@@ -262,7 +262,7 @@ export function SettingsScreen() {
       </div>
 
       <Referentials />
-      <p className="foot">Client Impact Hub works offline. Data is stored in this browser's local database: export a JSON backup regularly, and before clearing browser data.</p>
+      <p className="foot">{hub.shared ? "Data is stored in the shared database on the server. Changes made by colleagues appear within 20 seconds. Export a JSON backup regularly." : "Client Impact Hub works offline. Data is stored in this browser's local database: export a JSON backup regularly, and before clearing browser data."}</p>
 
       {imp && <ImportPreview wb={imp.wb} sheets={imp.sheets} fileName={imp.name} onClose={() => setImp(null)} />}
     </main>

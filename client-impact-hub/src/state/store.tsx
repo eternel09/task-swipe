@@ -19,6 +19,9 @@ export interface ConfirmRequest {
 
 interface Hub {
   repo: Repository;
+  /** True when data lives on the shared server, false when it stays in this browser. */
+  shared: boolean;
+  signOut?: () => void;
   ready: boolean;
   data: DataSet;
   /** Runs an operation against the repository, reloads the data and reports failures as a toast. */
@@ -49,7 +52,7 @@ interface Hub {
 
 const Ctx = createContext<Hub | null>(null);
 
-export function HubProvider({ repo, children }: { repo: Repository; children: ReactNode }) {
+export function HubProvider({ repo, shared = false, onSignOut, children }: { repo: Repository; shared?: boolean; onSignOut?: () => void; children: ReactNode }) {
   const [data, setData] = useState<DataSet>(emptyDataSet);
   const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -73,9 +76,18 @@ export function HubProvider({ repo, children }: { repo: Repository; children: Re
 
   useEffect(() => {
     refresh()
-      .catch(() => notify("The local database could not be opened. Check that the browser allows local storage for this file (private browsing blocks it), then reload.", "error"))
+      .catch((e) => notify(shared ? (e instanceof Error ? e.message : "The data could not be loaded from the server. Reload the page.") : "The local database could not be opened. Check that the browser allows local storage for this file (private browsing blocks it), then reload.", "error"))
       .finally(() => setReady(true));
-  }, [refresh, notify]);
+  }, [refresh, notify, shared]);
+
+  // Shared mode: pick up colleagues' changes when the window regains focus, and every 20 seconds.
+  useEffect(() => {
+    if (!shared) return;
+    const pull = () => { if (document.visibilityState === "visible") refresh().catch(() => undefined); };
+    const id = setInterval(pull, 20_000);
+    addEventListener("focus", pull);
+    return () => { clearInterval(id); removeEventListener("focus", pull); };
+  }, [shared, refresh]);
 
   const run = useCallback<Hub["run"]>(
     async (fn, okMessage) => {
@@ -115,7 +127,7 @@ export function HubProvider({ repo, children }: { repo: Repository; children: Re
   const activeDomain = domain && domains.includes(domain) ? domain : null;
 
   const value: Hub = {
-    repo, ready, data, run, notify, toasts, confirm, confirmReq, answerConfirm,
+    repo, shared, signOut: onSignOut, ready, data, run, notify, toasts, confirm, confirmReq, answerConfirm,
     today, viewed, setViewedId, items, readOnly: !!viewed, alerts,
     domain: activeDomain, setDomain, domains,
     openItemId, openItem, presenting, setPresenting,

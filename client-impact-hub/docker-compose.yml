@@ -1,0 +1,19 @@
+services:
+  hub:
+    build: .
+    image: client-impact-hub
+    container_name: client-impact-hub
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # Mot de passe d'accès (obligatoire, 10 caractères minimum)
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Définir ADMIN_PASSWORD}"
+      # Secret de signature du cookie de session (obligatoire, 32 caractères minimum)
+      AUTH_SECRET: "${AUTH_SECRET:?Définir AUTH_SECRET}"
+    volumes:
+      # Base SQLite partagée, conservée entre les redéploiements
+      - client-impact-hub-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  client-impact-hub-data:
