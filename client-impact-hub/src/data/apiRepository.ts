@@ -3,73 +3,102 @@ import type { Repository } from "./repository";
 
 export class UnauthorizedError extends Error {}
 
-/** Repository backed by the shared server (same contract as the local IndexedDB store). */
+export interface SessionUser {
+  name: string;
+  email: string;
+}
+
+const xsrf = (): Record<string, string> => {
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
+  return m ? { "X-XSRF-TOKEN": decodeURIComponent(m[1]) } : {};
+};
+
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  return fetch(`api/${path}`, {
+    method,
+    credentials: "same-origin",
+    headers: { Accept: "application/json", ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...xsrf() },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+}
+
+/** Repository backed by the Laravel API and its PostgreSQL database (same contract as the local IndexedDB store). */
 export class ApiRepository implements Repository {
   constructor(private onUnauthorized: () => void) {}
 
-  private async call<T>(method: string, ...args: unknown[]): Promise<T> {
+  private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
     let res: Response;
     try {
-      res = await fetch("api/rpc", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method, args }) });
+      res = await send(method, path, body);
+      // An expired anti-forgery token is renewed by any GET: retry once.
+      if (res.status === 419) {
+        await send("GET", "session");
+        res = await send(method, path, body);
+      }
     } catch {
       throw new Error("The server cannot be reached. Check your connection and try again: nothing was saved.");
     }
-    if (res.status === 401) {
+    if (res.status === 401 || res.status === 419) {
       this.onUnauthorized();
       throw new UnauthorizedError("Your session has expired. Sign in again: the last change was not saved.");
     }
-    const body = (await res.json().catch(() => null)) as { result?: T; error?: string } | null;
-    if (!res.ok) throw new Error(body?.error ?? `The server answered with an error (${res.status}). Nothing was saved.`);
-    return body?.result as T;
+    const data = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+    if (!res.ok) throw new Error(data?.error ?? `The server answered with an error (${res.status}). Nothing was saved.`);
+    return data as T;
   }
 
-  loadAll = () => this.call<DataSet>("loadAll");
-  replaceAll: Repository["replaceAll"] = (d) => this.call("replaceAll", d);
-  putItems: Repository["putItems"] = (x) => this.call("putItems", x);
-  deleteItems: Repository["deleteItems"] = (x) => this.call("deleteItems", x);
-  addJournal: Repository["addJournal"] = (x) => this.call("addJournal", x);
-  putActions: Repository["putActions"] = (x) => this.call("putActions", x);
-  deleteActions: Repository["deleteActions"] = (x) => this.call("deleteActions", x);
-  putReview: Repository["putReview"] = (x) => this.call("putReview", x);
-  deleteReview: Repository["deleteReview"] = (x) => this.call("deleteReview", x);
-  saveRefs: Repository["saveRefs"] = (x) => this.call("saveRefs", x);
-  saveSettings: Repository["saveSettings"] = (x) => this.call("saveSettings", x);
-  putView: Repository["putView"] = (x) => this.call("putView", x);
-  deleteView: Repository["deleteView"] = (x) => this.call("deleteView", x);
+  loadAll = () => this.call<DataSet>("GET", "data");
+  replaceAll: Repository["replaceAll"] = async (d) => void (await this.call("PUT", "data", d));
+  putItems: Repository["putItems"] = async (items) => void (items.length && (await this.call("POST", "items", { items })));
+  deleteItems: Repository["deleteItems"] = async (ids) => void (await this.call("POST", "items/delete", { ids }));
+  addJournal: Repository["addJournal"] = async (journal) => void (journal.length && (await this.call("POST", "journal", { journal })));
+  putActions: Repository["putActions"] = async (actions) => void (actions.length && (await this.call("POST", "actions", { actions })));
+  deleteActions: Repository["deleteActions"] = async (ids) => void (await this.call("POST", "actions/delete", { ids }));
+  putReview: Repository["putReview"] = async (r) => void (await this.call("PUT", `reviews/${encodeURIComponent(r.id)}`, r));
+  deleteReview: Repository["deleteReview"] = async (id) => void (await this.call("DELETE", `reviews/${encodeURIComponent(id)}`));
+  saveRefs: Repository["saveRefs"] = async (x) => void (await this.call("PUT", "refs", x));
+  saveSettings: Repository["saveSettings"] = async (x) => void (await this.call("PUT", "settings", x));
+  putView: Repository["putView"] = async (v) => void (await this.call("PUT", `views/${encodeURIComponent(v.id)}`, v));
+  deleteView: Repository["deleteView"] = async (id) => void (await this.call("DELETE", `views/${encodeURIComponent(id)}`));
 }
 
 /** True when the page is served by the Client Impact Hub server (and not opened as a local file). */
 export async function detectServer(): Promise<boolean> {
   if (!location.protocol.startsWith("http")) return false;
   try {
-    const res = await fetch("api/health", { credentials: "same-origin" });
+    const res = await send("GET", "health");
     return res.ok && ((await res.json()) as { app?: string }).app === "client-impact-hub";
   } catch {
     return false;
   }
 }
 
-export async function isSignedIn(): Promise<boolean> {
+export async function currentUser(): Promise<SessionUser | null> {
   try {
-    const res = await fetch("api/session", { credentials: "same-origin" });
-    return res.ok && ((await res.json()) as { authenticated?: boolean }).authenticated === true;
+    const res = await send("GET", "session");
+    const body = (await res.json()) as { authenticated?: boolean; user?: SessionUser | null };
+    return res.ok && body.authenticated && body.user ? body.user : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** Returns an error message, or null when the password was accepted. */
-export async function signIn(password: string): Promise<string | null> {
+/** Returns the signed-in user, or an error message. */
+export async function signIn(email: string, password: string): Promise<SessionUser | string> {
   try {
-    const res = await fetch("api/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
-    if (res.ok) return null;
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    return res.status === 401 ? "Wrong password. Check it and try again." : body?.error ?? "Sign-in failed. Try again.";
+    let res = await send("POST", "login", { email, password });
+    if (res.status === 419) {
+      await send("GET", "session");
+      res = await send("POST", "login", { email, password });
+    }
+    const body = (await res.json().catch(() => null)) as { user?: SessionUser; error?: string } | null;
+    if (res.ok && body?.user) return body.user;
+    return body?.error ?? "Sign-in failed. Try again.";
   } catch {
     return "The server cannot be reached. Check your connection and try again.";
   }
 }
 
 export async function signOut(): Promise<void> {
-  await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => undefined);
+  await send("POST", "logout", {}).catch(() => undefined);
 }

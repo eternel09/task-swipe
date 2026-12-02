@@ -45,8 +45,8 @@ export function App() {
           {link("settings", "#/settings", <SettingsIcon {...ICON} />, "Settings")}
         </nav>
         <div className="ml-auto flex items-center gap-2.5 text-[13px] leading-tight text-ink-2">
-          <div className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-brand-soft font-medium text-brand">{initials(settings.roleLabel)}</div>
-          <div className="max-[640px]:hidden"><b className="block font-medium text-ink">{settings.roleLabel}</b>{settings.roleSubLabel}</div>
+          <div className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-brand-soft font-medium text-brand">{initials(hub.user?.name ?? settings.roleLabel)}</div>
+          <div className="max-[640px]:hidden"><b className="block font-medium text-ink">{hub.user?.name ?? settings.roleLabel}</b>{hub.user ? settings.roleLabel : settings.roleSubLabel}</div>
           {hub.signOut && <button className="btn sm ml-1" onClick={hub.signOut}><LogOut {...ICON} />Sign out</button>}
         </div>
       </header>
@@ -81,7 +81,7 @@ export function App() {
 
       <div className="pointer-events-none fixed bottom-5 left-1/2 z-[90] flex -translate-x-1/2 flex-col items-center gap-2" aria-live="polite">
         {hub.toasts.map((t) => (
-          <div key={t.id} role={t.kind === "error" ? "alert" : "status"} className={`pointer-events-auto max-w-[560px] rounded-xl px-4 py-2.5 text-[14px] shadow-drawer ${t.kind === "error" ? "bg-crit text-white" : "bg-ink text-white"}`}>
+          <div key={t.id} role={t.kind === "error" ? "alert" : "status"} className={`toast pointer-events-auto max-w-[560px] rounded-xl px-4 py-2.5 text-[14px] shadow-drawer ${t.kind === "error" ? "bg-crit text-white" : "bg-ink text-white"}`}>
             {t.text}
           </div>
         ))}

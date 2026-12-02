@@ -1,7 +1,7 @@
 import { FileSpreadsheet, MonitorPlay, Sparkles } from "lucide-react";
-import { CountUp, Donut, Matrix, PriorityDots, Sparkline, TeamBars } from "../charts/charts";
+import { CountUp, DeadlineTrack, Donut, Matrix, PriorityDots, Sparkline, TeamBars, TrendChart } from "../charts/charts";
 import { buildDemo } from "../domain/demo";
-import { clientsLabel, heroSentence, impactBreakdown, inDomain, kpis, lanes, matrix, mismatchNote, ownerLabel, productPressure, sortReviews, teamLoad, topPriorities, trend, type MetricKey, type Trend } from "../domain/metrics";
+import { clientsLabel, heroSentence, impactBreakdown, inDomain, kpis, lanes, openItems, matrix, mismatchNote, ownerLabel, productPressure, sortReviews, teamLoad, topPriorities, trend, type MetricKey, type Trend } from "../domain/metrics";
 import { fmtDate, joinList, plural } from "../domain/util";
 import { go } from "../state/router";
 import { useHub } from "../state/store";
@@ -136,7 +136,7 @@ export function ExecutiveReview() {
 
       <section className="kpis" aria-label="Indicators">
         {cards.map((c) => (
-          <div className={`card kpi${c.alert ? " alert" : ""}`} key={c.label}>
+          <div className={`card kpi rise${c.alert ? " alert" : ""}`} key={c.label + play} style={{ animationDelay: `${cards.indexOf(c) * 70}ms` }}>
             <div className="k"><i style={toneVars(c.tone)} />{c.label}</div>
             <div className="v num"><CountUp to={c.value} play={play} /></div>
             <div className="d">{c.sub}</div>
@@ -177,13 +177,28 @@ export function ExecutiveReview() {
         <div className="stack">
           <div className="card">
             <div className="chead"><h2>Priority against attention</h2></div>
-            <Matrix cells={matrix(items)} />
+            <Matrix key={play} cells={matrix(items)} />
             <p className="mnote">{mismatchNote(items)}</p>
           </div>
           <div className="card">
             <div className="chead"><h2>Nature of impact</h2></div>
-            {impact.length ? <Donut parts={impact} /> : <p className="text-ink-3">No open item.</p>}
+            {impact.length ? <Donut key={play} parts={impact} /> : <p className="text-ink-3">No open item.</p>}
           </div>
+        </div>
+      </section>
+
+      <section className="g2b">
+        <div className="card">
+          <div className="chead"><h2>Trend across reviews</h2><p className="sub">Open items by priority</p></div>
+          {t.labels.length > 1 ? (
+            <TrendChart key={play} labels={t.labels} critical={t.series.critical} high={t.series.high} medium={t.series.medium} />
+          ) : (
+            <p className="py-10 text-center text-ink-3">The trend appears once a first review is saved. Start one in Reviews.</p>
+          )}
+        </div>
+        <div className="card">
+          <div className="chead"><h2>Target date track</h2><p className="sub">Two weeks back, six weeks ahead</p></div>
+          <DeadlineTrack key={play} items={openItems(items)} today={hub.today} onOpen={hub.openItem} />
         </div>
       </section>
 

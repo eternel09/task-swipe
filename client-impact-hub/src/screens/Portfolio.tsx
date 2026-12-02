@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Columns3, FolderOpen, KanbanSquare, Plus, Rows3, Save, Search, Trash2, X } from "lucide-react";
+import { StageTrack } from "../charts/charts";
 import { ALERT_HELP, ALERT_KINDS, type AlertKind } from "../domain/alerts";
 import { ANY_ALERT, applyFilters, sortItems, type SortKey } from "../domain/filters";
 import { STAGES } from "../domain/lifecycle";
@@ -18,7 +19,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "title", label: "Issue" },
   { key: "domain", label: "Domain" },
   { key: "type", label: "Type" },
-  { key: "stage", label: "Stage" },
+  { key: "stage", label: "Progress" },
   { key: "status", label: "Status" },
   { key: "priority", label: "Priority" },
   { key: "attention", label: "Attention" },
@@ -30,7 +31,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "alerts", label: "Alerts" },
   { key: "updated", label: "Updated" },
 ];
-const DEFAULT_COLUMNS: SortKey[] = ["ref", "title", "priority", "attention", "status", "owner", "targetDate", "alerts"];
+const DEFAULT_COLUMNS: SortKey[] = ["ref", "title", "stage", "priority", "attention", "owner", "targetDate", "alerts"];
 
 export function AlertPills({ kinds }: { kinds: AlertKind[] }) {
   if (!kinds.length) return <span className="text-ink-3">None</span>;
@@ -144,7 +145,7 @@ export function Portfolio() {
       case "title": return <div className="t min-w-[220px]"><b>{i.title}</b><span>{clientsLabel(i)}</span></div>;
       case "domain": return i.domain;
       case "type": return <>{i.type}{i.suggested?.includes("type") && <span className="sug">suggested</span>}</>;
-      case "stage": return i.stage;
+      case "stage": return <span className="flex flex-col gap-1 whitespace-nowrap text-[13px]"><StageTrack type={i.type} stage={i.stage} compact />{i.stage}</span>;
       case "status": return <StatusPill s={i.status} />;
       case "priority": return <PriorityPill p={i.priority} />;
       case "attention": return <AttentionPill a={i.attention} short />;
@@ -255,7 +256,7 @@ export function Portfolio() {
                 </thead>
                 <tbody>
                   {rows.map((i) => (
-                    <tr key={i.id} className="click" tabIndex={0} onClick={() => hub.openItem(i.id)} onKeyDown={(e) => e.key === "Enter" && hub.openItem(i.id)}>
+                    <tr key={i.id} className="click rowin" style={{ animationDelay: `${Math.min(rows.indexOf(i), 14) * 28}ms` }} tabIndex={0} onClick={() => hub.openItem(i.id)} onKeyDown={(e) => e.key === "Enter" && hub.openItem(i.id)}>
                       {COLUMNS.filter((c) => columns.includes(c.key)).map((c) => <td key={c.key}>{cell(i, c.key)}</td>)}
                     </tr>
                   ))}

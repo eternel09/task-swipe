@@ -1268,3 +1268,344 @@
     print-color-adjust: exact !important;
   }
 }
+
+/* ------------------------------------------------------------------ tracks and motion */
+@layer components {
+  /* Stage track (stepper) */
+  .track {
+    @apply m-0 flex list-none p-0;
+  }
+  .track li {
+    @apply relative min-w-0 flex-1 text-center;
+    animation: riseIn 0.45s var(--ease) both;
+  }
+  .track li::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+  }
+  .track li:first-child::before {
+    display: none;
+  }
+  .track li.done::before,
+  .track li.now::before {
+    background: var(--brand);
+  }
+  .track button,
+  .track .st {
+    @apply relative flex w-full flex-col items-center border-0 bg-transparent p-0;
+    gap: 6px;
+  }
+  .track .dot {
+    @apply num relative grid place-items-center rounded-full border-2 border-line bg-surface text-ink-3;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    z-index: 1;
+    transition: transform 0.2s var(--ease), border-color 0.2s, background 0.2s;
+  }
+  .track .done .dot {
+    @apply border-brand bg-brand text-white;
+  }
+  .track .now .dot {
+    @apply border-brand font-medium text-brand;
+    box-shadow: 0 0 0 5px rgb(var(--brand-rgb) / 0.12);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  .track button:hover .dot {
+    @apply border-brand text-brand;
+    transform: scale(1.12);
+  }
+  .track .tl {
+    @apply text-ink-3;
+    font-size: 11.5px;
+    line-height: 1.2;
+    padding: 0 3px;
+  }
+  .track .now .tl {
+    @apply font-medium text-ink;
+  }
+  .track .done .tl {
+    @apply text-ink-2;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 8px rgb(var(--brand-rgb) / 0.05);
+    }
+  }
+  .mtrack {
+    @apply inline-flex;
+    gap: 3px;
+  }
+  .mtrack i {
+    @apply bg-line;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+  }
+  .mtrack i.done {
+    @apply bg-brand/[.45];
+  }
+  .mtrack i.now {
+    @apply bg-brand;
+  }
+
+  /* Trend chart */
+  .trend {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .trend .col {
+    animation: growUp 0.7s var(--ease) both;
+  }
+  @keyframes growUp {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
+
+  /* Deadline track */
+  .dtrack .axis {
+    @apply relative text-ink-3;
+    height: 20px;
+    margin-left: 84px;
+    font-size: 11.5px;
+  }
+  .dtrack .axis span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .dtrack .axis span.today {
+    @apply font-medium text-brand;
+  }
+  .dtrack .lanes {
+    @apply relative;
+    margin-left: 84px;
+  }
+  .dtrack .late {
+    @apply absolute bottom-0 left-0 top-0 bg-crit/[.05];
+    border-radius: 8px 0 0 8px;
+  }
+  .dtrack .nowline {
+    @apply absolute bottom-0 top-0 bg-brand;
+    width: 2px;
+    margin-left: -1px;
+    z-index: 1;
+  }
+  .dtrack .dlane {
+    @apply relative border-b border-line;
+    height: 46px;
+  }
+  .dtrack .dlane:last-child {
+    border-bottom: 0;
+  }
+  .dtrack .dl-label {
+    @apply absolute text-ink-2;
+    left: -84px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+  }
+  .dtrack .dl-row {
+    @apply absolute inset-0;
+    margin: 0 8px;
+  }
+  .ddot {
+    @apply absolute rounded-full border-2 border-surface p-0;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    background: var(--c);
+    z-index: 2;
+    animation: dotIn 0.5s var(--ease) both;
+    transition: transform 0.15s var(--ease), box-shadow 0.15s;
+  }
+  .ddot.over {
+    box-shadow: 0 0 0 3px rgb(var(--crit-rgb) / 0.18);
+  }
+  .ddot:hover,
+  .ddot:focus-visible {
+    transform: translate(-50%, -50%) scale(1.35);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  @keyframes dotIn {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+    }
+  }
+
+  /* Entrances */
+  .page > * {
+    animation: riseIn 0.5s var(--ease) both;
+  }
+  .page > *:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .page > *:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .page > *:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .page > *:nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  .rise {
+    animation: riseIn 0.5s var(--ease) both;
+  }
+  .rowin {
+    animation: rowIn 0.4s var(--ease) both;
+  }
+  @keyframes rowIn {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+  }
+  .pop {
+    animation: popIn 0.45s var(--ease) both;
+  }
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+  .reveal {
+    animation: reveal 1s var(--ease) 0.2s both;
+  }
+  @keyframes reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .ring {
+    stroke-dasharray: var(--len) var(--gap);
+    animation: ringIn 0.8s var(--ease) both;
+  }
+  @keyframes ringIn {
+    from {
+      stroke-dasharray: 0 var(--gap);
+    }
+  }
+  .card {
+    transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .kpi:hover,
+  .kcard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgb(16 24 40 / 0.08);
+  }
+  .modal {
+    animation: modalIn 0.3s var(--ease) both;
+  }
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -47%) scale(0.97);
+    }
+  }
+  .modal-scrim {
+    animation: fadeIn 0.2s both;
+  }
+  .db > * {
+    animation: riseIn 0.45s var(--ease) both;
+    animation-delay: 0.12s;
+  }
+  .db > *:nth-child(n + 3) {
+    animation-delay: 0.2s;
+  }
+  .toast {
+    animation: riseIn 0.3s var(--ease) both;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn {
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .slide.on .gbox,
+  .slide.on .srow,
+  .slide.on .dcard,
+  .slide.on .chg,
+  .slide.on .mact > div {
+    animation: riseIn 0.6s var(--ease) both;
+  }
+  .slide.on :is(.gbox, .srow, .dcard, .chg, .mact > div):nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .slide.on :is(.gbox, .srow, .dcard, .chg, .mact > div):nth-child(3) {
+    animation-delay: 180ms;
+  }
+  .slide.on :is(.gbox, .srow, .dcard, .chg, .mact > div):nth-child(n + 4) {
+    animation-delay: 270ms;
+  }
+  .print-deck * {
+    animation: none !important;
+  }
+}
+
+@layer components {
+  .login {
+    @apply grid min-h-screen bg-surface;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .login-art {
+    @apply relative flex flex-col justify-end overflow-hidden bg-brand text-white;
+    padding: 64px;
+  }
+  .login-art svg {
+    position: absolute;
+    right: -12%;
+    top: -6%;
+    width: 90%;
+    opacity: 0.08;
+    animation: roofIn 1.2s var(--ease) both;
+  }
+  @keyframes roofIn {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.96);
+    }
+  }
+  .login-art p {
+    @apply font-light;
+    font-size: 44px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 520px;
+    animation: riseIn 0.7s var(--ease) 0.15s both;
+  }
+  .login-card {
+    @apply mx-auto flex w-full flex-col justify-center;
+    max-width: 440px;
+    padding: 48px 36px;
+    animation: riseIn 0.6s var(--ease) 0.1s both;
+  }
+  @media (max-width: 860px) {
+    .login {
+      grid-template-columns: 1fr;
+    }
+    .login-art {
+      display: none;
+    }
+  }
+}

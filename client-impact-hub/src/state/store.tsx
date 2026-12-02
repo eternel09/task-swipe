@@ -22,6 +22,8 @@ interface Hub {
   /** True when data lives on the shared server, false when it stays in this browser. */
   shared: boolean;
   signOut?: () => void;
+  /** Signed-in user (server mode): their name signs the journal entries they write. */
+  user?: { name: string; email: string };
   ready: boolean;
   data: DataSet;
   /** Runs an operation against the repository, reloads the data and reports failures as a toast. */
@@ -52,7 +54,7 @@ interface Hub {
 
 const Ctx = createContext<Hub | null>(null);
 
-export function HubProvider({ repo, shared = false, onSignOut, children }: { repo: Repository; shared?: boolean; onSignOut?: () => void; children: ReactNode }) {
+export function HubProvider({ repo, shared = false, user, onSignOut, children }: { repo: Repository; shared?: boolean; user?: { name: string; email: string }; onSignOut?: () => void; children: ReactNode }) {
   const [data, setData] = useState<DataSet>(emptyDataSet);
   const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -127,7 +129,7 @@ export function HubProvider({ repo, shared = false, onSignOut, children }: { rep
   const activeDomain = domain && domains.includes(domain) ? domain : null;
 
   const value: Hub = {
-    repo, shared, signOut: onSignOut, ready, data, run, notify, toasts, confirm, confirmReq, answerConfirm,
+    repo, shared, signOut: onSignOut, user, ready, data, run, notify, toasts, confirm, confirmReq, answerConfirm,
     today, viewed, setViewedId, items, readOnly: !!viewed, alerts,
     domain: activeDomain, setDomain, domains,
     openItemId, openItem, presenting, setPresenting,

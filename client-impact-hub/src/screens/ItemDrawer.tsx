@@ -3,7 +3,8 @@ import { Copy, PauseCircle, Pencil, PlayCircle, Plus, Trash2, X } from "lucide-r
 import { ALERT_HELP } from "../domain/alerts";
 import { followUpEmail } from "../domain/email";
 import { clientsLabel, ownerLabel } from "../domain/metrics";
-import { addAction, addJournalEntry, confirmSuggestion, setHold, toggleAction } from "../domain/ops";
+import { StageTrack } from "../charts/charts";
+import { addAction, addJournalEntry, confirmSuggestion, setHold, toggleAction, updateItem } from "../domain/ops";
 import { JOURNAL_KINDS, type JournalKind, type SuggestedField } from "../domain/types";
 import { dayOf, fmtDate, isoDay } from "../domain/util";
 import { go } from "../state/router";
@@ -41,7 +42,7 @@ export function ItemDrawer() {
 
   const saveUpdate = async () => {
     if (!text.trim()) return;
-    await hub.run((r) => addJournalEntry(r, item.id, kind, text, date), "Update added to the journal");
+    await hub.run((r) => addJournalEntry(r, item.id, kind, text, date, hub.user?.name), "Update added to the journal");
     setText("");
     setComposer(false);
   };
@@ -85,6 +86,11 @@ export function ItemDrawer() {
             {item.excoAsk && (
               <p className="mt-2 !text-[14px] text-ink-2"><span className="font-medium text-brand">Ask to ExCo: </span>{item.excoAsk}</p>
             )}
+          </div>
+
+          <div>
+            <h4 className="h4">Progress, {item.type.toLowerCase()}</h4>
+            <StageTrack type={item.type} stage={item.stage} onPick={ro ? undefined : (st) => hub.run((r) => updateItem(r, item.id, { stage: st }), `Stage set to ${st}`)} />
           </div>
 
           {item.holdReason && (

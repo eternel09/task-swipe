@@ -207,6 +207,8 @@ export interface Trend {
   previous: Review | null;
   /** One point per review (oldest first), the last one being the current view. At most 6. */
   series: Record<MetricKey, number[]>;
+  /** One label per point of the series: review dates, then "Live" for live data. */
+  labels: string[];
   delta: Record<MetricKey, number> | null;
   comparison: Comparison | null;
 }
@@ -218,17 +220,26 @@ export interface Trend {
 export function trend(reviews: Review[], liveItems: Item[], viewed: Review | null, domain: string | null): Trend {
   const sorted = sortReviews(reviews);
   const chain: Item[][] = [];
+  const allLabels: string[] = [];
   let previous: Review | null = null;
   if (viewed) {
     const idx = sorted.findIndex((r) => r.id === viewed.id);
     const upTo = sorted.slice(0, idx + 1);
     previous = idx > 0 ? sorted[idx - 1] : null;
-    for (const r of upTo) chain.push(inDomain(r.snapshot, domain));
+    for (const r of upTo) {
+      chain.push(inDomain(r.snapshot, domain));
+      allLabels.push(r.asOf);
+    }
   } else {
     previous = sorted[sorted.length - 1] ?? null;
-    for (const r of sorted) chain.push(inDomain(r.snapshot, domain));
+    for (const r of sorted) {
+      chain.push(inDomain(r.snapshot, domain));
+      allLabels.push(r.asOf);
+    }
     chain.push(inDomain(liveItems, domain));
+    allLabels.push("Live");
   }
+  const labels = allLabels.slice(-6);
   const points = chain.map((items, i) => {
     const k = kpis(items);
     return { ...k, closed: i === 0 ? 0 : compare(chain[i - 1], items).closed.length };
@@ -236,10 +247,10 @@ export function trend(reviews: Review[], liveItems: Item[], viewed: Review | nul
   const keys: MetricKey[] = ["open", "critical", "high", "medium", "noTarget", "closed", "escalations", "decisions"];
   const last6 = points.slice(-6);
   const series = Object.fromEntries(keys.map((k) => [k, last6.map((p) => p[k])])) as Record<MetricKey, number[]>;
-  if (points.length < 2) return { previous: null, series, delta: null, comparison: null };
+  if (points.length < 2) return { previous: null, series, labels, delta: null, comparison: null };
   const a = points[points.length - 2], b = points[points.length - 1];
   const delta = Object.fromEntries(keys.map((k) => [k, b[k] - a[k]])) as Record<MetricKey, number>;
-  return { previous, series, delta, comparison: compare(chain[chain.length - 2], chain[chain.length - 1]) };
+  return { previous, series, labels, delta, comparison: compare(chain[chain.length - 2], chain[chain.length - 1]) };
 }
 
 /** Starting point for the editorial "Management actions required" slide. Always editable. */

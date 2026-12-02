@@ -12,7 +12,7 @@ mkdirSync("release", { recursive: true });
 copyFileSync(out, "release/client-impact-hub.html");
 console.log(`✓ ${out} (${(html.length / 1024).toFixed(0)} kB) → release/client-impact-hub.html`);
 
-// Server bundle (shared database mode): dist/server.mjs serves dist/client-impact-hub.html.
-const { build } = await import("esbuild");
-await build({ entryPoints: ["server/index.ts"], outfile: "dist/server.mjs", bundle: true, platform: "node", format: "esm", target: "node22", logLevel: "warning" });
-console.log("✓ dist/server.mjs");
+// The Laravel back end serves this same file at "/".
+mkdirSync("backend/resources/spa", { recursive: true });
+copyFileSync(out, "backend/resources/spa/index.html");
+console.log("✓ backend/resources/spa/index.html");

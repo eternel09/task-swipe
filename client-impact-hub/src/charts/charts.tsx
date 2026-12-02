@@ -1,6 +1,9 @@
 // Hand-made SVG / CSS charts: full control over rendering, no chart library.
 import { useEffect, useRef, useState } from "react";
-import { ATTENTIONS, PRIORITIES, type Item } from "../domain/types";
+import { STAGES } from "../domain/lifecycle";
+import { byPriority } from "../domain/metrics";
+import { ATTENTIONS, PRIORITIES, type Item, type ItemType } from "../domain/types";
+import { addDays, daysBetween, fmtDate } from "../domain/util";
 import type { TeamLoad } from "../domain/metrics";
 import { ATT_SHORT, attTone, priTone, reducedMotion, TONE, type Tone } from "../ui/kit";
 
@@ -39,8 +42,8 @@ export function Sparkline({ values, tone }: { values: number[]; tone: Tone }) {
   const [lx, ly] = pts[pts.length - 1];
   return (
     <svg className="spark" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={`Last ${values.length} reviews: ${values.join(", ")}`}>
-      <path d={d} fill="none" stroke={TONE[tone].c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.75" />
-      <circle cx={lx} cy={ly} r="2.4" fill={TONE[tone].c} />
+      <path className="reveal" d={d} fill="none" stroke={TONE[tone].c} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.75" />
+      <circle className="pop" style={{ animationDelay: "0.9s", transformOrigin: `${lx}px ${ly}px` }} cx={lx} cy={ly} r="2.4" fill={TONE[tone].c} />
     </svg>
   );
 }
@@ -62,9 +65,9 @@ export function Matrix({ cells }: { cells: number[][] }) {
             return (
               <div
                 key={a}
-                className="cell num"
+                className="cell num pop"
                 aria-label={`${p}, ${a}: ${v}`}
-                style={{ background: `color-mix(in srgb, ${TONE[attTone(a)].c} ${mix}%, var(--surface))`, color: v >= 6 ? "var(--surface)" : "var(--ink)" }}
+                style={{ background: `color-mix(in srgb, ${TONE[attTone(a)].c} ${mix}%, var(--surface))`, color: v >= 6 ? "var(--surface)" : "var(--ink)", animationDelay: `${(r * 3 + c) * 60}ms` }}
               >
                 {v}
               </div>
@@ -96,7 +99,8 @@ export function Donut({ parts }: { parts: { label: string; count: number }[] }) 
           const len = (C * p.count) / Math.max(1, n);
           const seg = (
             <circle
-              key={p.label} cx="70" cy="70" r="52" fill="none" stroke={IMPACT_TONE[p.label]} strokeWidth="16"
+              key={p.label} className="ring" style={{ "--len": Math.max(0.1, len - (parts.length > 1 ? 3 : 0)), "--gap": C, animationDelay: `${(offset / C) * 700}ms` } as React.CSSProperties}
+              cx="70" cy="70" r="52" fill="none" stroke={IMPACT_TONE[p.label]} strokeWidth="16"
               strokeLinecap={parts.length > 1 ? "round" : "butt"}
               strokeDasharray={`${Math.max(0.1, len - (parts.length > 1 ? 3 : 0))} ${C}`} strokeDashoffset={-offset} transform="rotate(-90 70 70)"
             />
@@ -154,5 +158,118 @@ export function PriorityDots({ items }: { items: Item[] }) {
         <i key={i.id} style={{ "--c": TONE[priTone(i.priority)].c } as React.CSSProperties} title={`#${i.ref} ${i.shortTitle}`} />
       ))}
     </span>
+  );
+}
+
+/** Stage "track": every stage of the item type, with the current one highlighted. */
+export function StageTrack({ type, stage, onPick, compact }: { type: ItemType; stage: string; onPick?: (stage: string) => void; compact?: boolean }) {
+  const stages = STAGES[type];
+  const at = Math.max(0, stages.indexOf(stage));
+  if (compact) {
+    return (
+      <span className="mtrack" role="img" aria-label={`Stage ${at + 1} of ${stages.length}: ${stage}`} title={`${stage} (${at + 1} of ${stages.length})`}>
+        {stages.map((s, i) => <i key={s} className={i < at ? "done" : i === at ? "now" : ""} />)}
+      </span>
+    );
+  }
+  return (
+    <ol className="track" aria-label="Progress through stages">
+      {stages.map((s, i) => {
+        const state = i < at ? "done" : i === at ? "now" : "";
+        const inner = (
+          <>
+            <span className="dot" aria-hidden="true">{i < at ? <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>
+            <span className="tl">{s}</span>
+          </>
+        );
+        return (
+          <li key={s} className={state} style={{ animationDelay: `${i * 55}ms` }} aria-current={i === at ? "step" : undefined}>
+            {onPick && i !== at ? <button type="button" onClick={() => onPick(s)} title={`Move to ${s}`}>{inner}</button> : <span className="st">{inner}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Stacked columns per review (critical, high, medium), with the number of open items on top. */
+export function TrendChart({ labels, critical, high, medium }: { labels: string[]; critical: number[]; high: number[]; medium: number[] }) {
+  const n = labels.length;
+  const totals = labels.map((_, i) => critical[i] + high[i] + medium[i]);
+  const max = Math.max(1, ...totals);
+  const W = 560, H = 210, top = 26, bottom = 28, plot = H - top - bottom;
+  const slot = W / n, bw = Math.min(56, slot * 0.5);
+  const y = (v: number) => (v / max) * plot;
+  const short = (l: string) => (l === "Live" ? "Live" : fmtDate(l, true).replace(/ \d{4}$/, ""));
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="trend" role="img" aria-label={`Open items per review: ${labels.map((l, i) => `${short(l)} ${totals[i]}`).join(", ")}`}>
+      {[0.5, 1].map((f) => <line key={f} x1="0" x2={W} y1={H - bottom - plot * f} y2={H - bottom - plot * f} stroke="var(--line)" strokeDasharray="3 5" />)}
+      <line x1="0" x2={W} y1={H - bottom} y2={H - bottom} stroke="var(--line)" />
+      {labels.map((l, i) => {
+        const x = slot * i + (slot - bw) / 2;
+        const parts = [[medium[i], "var(--gold)"], [high[i], "var(--high)"], [critical[i], "var(--crit)"]] as const;
+        let base = H - bottom;
+        return (
+          <g key={l + i} className="col" style={{ animationDelay: `${i * 90}ms`, transformOrigin: `0 ${H - bottom}px` }}>
+            {parts.map(([v, c], k) => {
+              if (!v) return null;
+              const h = y(v);
+              base -= h;
+              return <rect key={k} x={x} y={base + 1} width={bw} height={Math.max(0, h - 2)} rx="5" fill={c} opacity={i === n - 1 ? 1 : 0.55} />;
+            })}
+            <text x={x + bw / 2} y={base - 8} textAnchor="middle" fontSize="15" fill="var(--ink)" className="num" fontWeight={i === n - 1 ? 500 : 400}>{totals[i]}</text>
+            <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="12" fill={i === n - 1 ? "var(--ink)" : "var(--ink-3)"}>{short(l)}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Deadline "track": open items placed on a time axis by target date, one lane per attention level. */
+export function DeadlineTrack({ items, today, onOpen }: { items: Item[]; today: string; onOpen: (id: string) => void }) {
+  const dated = items.filter((i) => i.targetDate).sort(byPriority);
+  const undated = items.length - dated.length;
+  const from = -14, to = 42, span = to - from;
+  const pos = (d: number) => ((Math.max(from, Math.min(to, d)) - from) / span) * 100;
+  const weeks = [-14, -7, 0, 7, 14, 21, 28, 35, 42];
+  return (
+    <div className="dtrack">
+      <div className="axis" aria-hidden="true">
+        {weeks.map((w) => (
+          <span key={w} style={{ left: `${pos(w)}%` }} className={w === 0 ? "today" : ""}>{w === 0 ? "Today" : fmtDate(addDays(today, w), true).replace(/ \d{4}$/, "")}</span>
+        ))}
+      </div>
+      <div className="lanes">
+        <div className="late" style={{ width: `${pos(0)}%` }} aria-hidden="true" />
+        <div className="nowline" style={{ left: `${pos(0)}%` }} aria-hidden="true" />
+        {ATTENTIONS.map((a) => {
+          const row = dated.filter((i) => i.attention === a);
+          return (
+            <div className="dlane" key={a}>
+              <span className="dl-label">{ATT_SHORT[a]}</span>
+              <div className="dl-row">
+                {row.map((i, k) => {
+                  const d = daysBetween(today, i.targetDate!);
+                  const sameDay = row.slice(0, k).filter((o) => Math.abs(daysBetween(today, o.targetDate!) - d) < 2).length;
+                  return (
+                    <button key={i.id} className={`ddot${d < 0 ? " over" : ""}`} onClick={() => onOpen(i.id)}
+                      style={{ left: `${pos(d)}%`, "--c": TONE[priTone(i.priority)].c, marginTop: sameDay * 7 - 3, animationDelay: `${k * 70 + 200}ms` } as React.CSSProperties}
+                      aria-label={`#${i.ref} ${i.shortTitle}, ${d < 0 ? `overdue by ${-d} days` : d === 0 ? "due today" : `due in ${d} days`}`}
+                      title={`#${i.ref} ${i.shortTitle}\n${d < 0 ? `Overdue by ${-d} days` : d === 0 ? "Due today" : `Due in ${d} days`} (${fmtDate(i.targetDate, true)})`} />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="legend !mt-3">
+        <span><i style={{ background: "var(--crit)", borderRadius: "50%" }} />Critical</span>
+        <span><i style={{ background: "var(--high)", borderRadius: "50%" }} />High</span>
+        <span><i style={{ background: "var(--gold)", borderRadius: "50%" }} />Medium</span>
+        {undated > 0 && <span className="warn ml-auto !font-normal">{undated} open {undated === 1 ? "item has" : "items have"} no target date</span>}
+      </div>
+    </div>
   );
 }

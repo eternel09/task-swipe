@@ -1,19 +1,40 @@
+# Application + PostgreSQL. Si vous avez déjà une base PostgreSQL, supprimez le service "db"
+# et renseignez DB_HOST / DB_PORT / DB_DATABASE / DB_USERNAME / DB_PASSWORD.
 services:
   hub:
     build: .
     image: client-impact-hub
-    container_name: client-impact-hub
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-8080}:80"
     environment:
-      # Mot de passe d'accès (obligatoire, 10 caractères minimum)
+      APP_KEY: "${APP_KEY:?Définir APP_KEY}"
+      APP_URL: "${APP_URL:-http://localhost:8080}"
+      DB_CONNECTION: pgsql
+      DB_HOST: "${DB_HOST:-db}"
+      DB_PORT: "${DB_PORT:-5432}"
+      DB_DATABASE: "${DB_DATABASE:-client_impact_hub}"
+      DB_USERNAME: "${DB_USERNAME:-hub}"
+      DB_PASSWORD: "${DB_PASSWORD:?Définir DB_PASSWORD}"
+      SESSION_DRIVER: database
+      SESSION_LIFETIME: 720
+      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-false}"
+      CACHE_STORE: database
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?Définir ADMIN_EMAIL}"
+      ADMIN_NAME: "${ADMIN_NAME:-Administrator}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Définir ADMIN_PASSWORD}"
-      # Secret de signature du cookie de session (obligatoire, 32 caractères minimum)
-      AUTH_SECRET: "${AUTH_SECRET:?Définir AUTH_SECRET}"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-client_impact_hub}"
+      POSTGRES_USER: "${DB_USERNAME:-hub}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Définir DB_PASSWORD}"
     volumes:
-      # Base SQLite partagée, conservée entre les redéploiements
-      - client-impact-hub-data:/app/data
+      - client-impact-hub-pg:/var/lib/postgresql/data
     restart: unless-stopped
 
 volumes:
-  client-impact-hub-data:
+  client-impact-hub-pg:

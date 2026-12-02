@@ -1,23 +1,23 @@
 import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { ApiRepository, detectServer, isSignedIn, signOut } from "./data/apiRepository";
+import { ApiRepository, currentUser, detectServer, signOut, type SessionUser } from "./data/apiRepository";
 import { DexieRepository } from "./data/dexieRepository";
 import "./index.css";
 import { Login } from "./screens/Login";
 import { HubProvider } from "./state/store";
 
 // The only place that knows which storage is used:
-// served by the hub server → shared database behind a password; opened as a local file → this browser only.
+// served by the Laravel back end → shared PostgreSQL database, behind user accounts; opened as a local file → this browser only.
 function Root() {
   const [mode, setMode] = useState<"detecting" | "local" | "server">("detecting");
-  const [signedIn, setSignedIn] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
     (async () => {
       if (await detectServer()) {
-        setSignedIn(await isSignedIn());
+        setUser(await currentUser());
         setMode("server");
       } else setMode("local");
     })();
@@ -25,14 +25,14 @@ function Root() {
 
   const onUnauthorized = useCallback(() => {
     setExpired(true);
-    setSignedIn(false);
+    setUser(null);
   }, []);
   const repo = useMemo(() => (mode === "server" ? new ApiRepository(onUnauthorized) : mode === "local" ? new DexieRepository() : null), [mode, onUnauthorized]);
 
   if (!repo) return <div className="grid h-screen place-items-center text-ink-3">Loading…</div>;
-  if (mode === "server" && !signedIn) return <Login expired={expired} onSignedIn={() => { setExpired(false); setSignedIn(true); }} />;
+  if (mode === "server" && !user) return <Login expired={expired} onSignedIn={(u) => { setExpired(false); setUser(u); }} />;
   return (
-    <HubProvider repo={repo} shared={mode === "server"} onSignOut={mode === "server" ? async () => { await signOut(); setSignedIn(false); } : undefined}>
+    <HubProvider repo={repo} shared={mode === "server"} user={user ?? undefined} onSignOut={mode === "server" ? async () => { await signOut(); setUser(null); } : undefined}>
       <App />
     </HubProvider>
   );

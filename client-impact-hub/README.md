@@ -4,7 +4,7 @@ Application de suivi des problèmes techniques et des évolutions qui impactent 
 
 L'application existe en deux modes, à partir du même code :
 
-- **Serveur avec base partagée** : accessible à une adresse web, connexion par mot de passe, données communes à tous les utilisateurs (SQLite). Voir [DEPLOY.md](DEPLOY.md).
+- **Serveur** : back end **Laravel 13** sur **PostgreSQL**, accessible à une adresse web, un compte par utilisateur, données partagées. Voir [DEPLOY.md](DEPLOY.md).
 - **Fichier local** : `release/client-impact-hub.html`, à ouvrir par double-clic dans Chrome ou Edge. 100 % hors ligne, aucun appel réseau, données dans le navigateur (IndexedDB).
 
 Le mode est détecté au démarrage : servie par le serveur, l'application utilise la base partagée ; ouverte comme fichier, elle reste locale.
@@ -71,9 +71,15 @@ npm test
 npm run build
 ```
 
-`npm run build` vérifie les types, produit `dist/client-impact-hub.html` (JS, CSS et police Jost intégrés), contrôle qu'il ne contient aucune référence externe, puis le copie dans `release/`. Il produit aussi `dist/server.mjs`, le serveur autonome (`npm start`).
+`npm run build` vérifie les types, produit `dist/client-impact-hub.html` (JS, CSS et police Jost intégrés), contrôle qu'il ne contient aucune référence externe, puis le copie dans `release/`. Il le dépose aussi dans `backend/resources/spa/`, d'où Laravel le sert.
 
-Pour développer en mode serveur : `npm run build` une fois, `npm run dev:server` (avec `ADMIN_PASSWORD` et `AUTH_SECRET` définis), puis `npm run dev` ; Vite relaie `/api` vers le port 3000.
+Pour développer en mode serveur : lancer `php artisan serve` dans `backend/` (port 8000), puis `npm run dev` ; Vite relaie `/api` vers Laravel.
+
+Tests du back end (PostgreSQL requis, voir `backend/phpunit.xml`) :
+
+```bash
+cd backend && php artisan test
+```
 
 ### Structure
 
@@ -84,13 +90,15 @@ src/
   excel/     normalisation, import (aperçu puis validation), export
   state/     store React et routage par hash (compatible file://)
   ui/ charts/ screens/ present/   composants, graphiques SVG faits main, écrans, mode Présentation
-server/      serveur HTTP (sessions par mot de passe, validation Zod) et Repository SQLite
+backend/     Laravel : migrations PostgreSQL, API (app/Http/Controllers), règles de validation et accès aux données (app/Hub)
 tests/       Vitest : règles métier, contrat du repository (mémoire et Dexie), normalisation et mapping Excel
 ```
 
 ### Architecture
 
-L'interface ne connaît que `Repository` (`src/data/repository.ts`). `src/main.tsx` choisit l'implémentation : `ApiRepository` quand la page est servie par le serveur, `DexieRepository` sinon. Le serveur expose les mêmes opérations sur SQLite et valide chaque écriture avec les schémas Zod du front. Comptes et rôles individuels, notifications, intégration ServiceNow et suggestion automatique du résumé exécutif restent hors périmètre.
+Le front React ne connaît que l'interface `Repository` (`src/data/repository.ts`). `src/main.tsx` choisit l'implémentation : `ApiRepository` (API Laravel) quand la page est servie par le serveur, `DexieRepository` (IndexedDB) quand elle est ouverte comme fichier.
+
+Côté Laravel : une table par type d'enregistrement (`items`, `journal_entries`, `actions`, `reviews`, `saved_views`, `hub_settings`), des routes sous `/api` protégées par session, et des règles de validation (`app/Hub/Rules.php`) qui reprennent les schémas Zod du front. Les règles métier (cycle de vie, alertes, journal automatique, indicateurs) restent dans le front. Rôles, notifications, intégration ServiceNow et suggestion automatique du résumé exécutif restent hors périmètre.
 
 ### Notes techniques
 

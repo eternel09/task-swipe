@@ -3,3 +3,9 @@ dist
 data
 release
 .git
+backend/vendor
+backend/.env
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
