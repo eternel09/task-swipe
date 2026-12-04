@@ -30,10 +30,10 @@ Aucun volume n'est nécessaire : toutes les données sont dans PostgreSQL.
 
 ## Dokploy (service Compose)
 
-Le fichier `docker-compose.dokploy.yml` est prévu pour un service Dokploy de type **Compose**, avec votre propre PostgreSQL.
+Le fichier `docker-compose.yml` à la racine du dépôt est prévu pour un service Dokploy de type **Compose**, avec votre propre PostgreSQL.
 
 1. **Create Service → Compose**. Provider GitHub, dépôt `eternel09/task-swipe`, branche `cmanage`.
-2. **Compose Path** : `./client-impact-hub/docker-compose.dokploy.yml`.
+2. **Compose Path** : `./docker-compose.yml` (la valeur par défaut).
 3. **Environment** : `APP_KEY`, `APP_URL`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`. Si une variable obligatoire manque, le déploiement s'arrête en la nommant.
 4. **Domains** : service `hub`, port `80`, HTTPS activé.
 5. **Deploy**.
@@ -41,6 +41,8 @@ Le fichier `docker-compose.dokploy.yml` est prévu pour un service Dokploy de ty
 Si PostgreSQL est une base gérée par Dokploy, mettre dans `DB_HOST` son *Internal Host* : le fichier rattache l'application au réseau `dokploy-network`, qui permet de la joindre. `SESSION_SECURE_COOKIE` vaut `true` par défaut dans ce fichier ; le passer à `false` seulement pour un essai sans HTTPS, sinon la connexion ne tient pas.
 
 ## Docker Compose (avec un PostgreSQL inclus)
+
+Depuis le dossier `client-impact-hub/`, avec le fichier `client-impact-hub/docker-compose.yml`.
 
 Créer un fichier `.env` à côté de `docker-compose.yml` :
 
