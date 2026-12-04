@@ -1,7 +1,7 @@
 # Client Impact Hub : déploiement Dokploy (service de type "Compose").
 #
 #   Compose Path : ./docker-compose.yml  (valeur par défaut de Dokploy)
-#   Domaine      : service "hub", port 80 (onglet Domains ; Dokploy configure Traefik et HTTPS)
+#   Domaine      : service "web", port 80 (onglet Domains ; Dokploy configure Traefik et HTTPS)
 #   Variables    : onglet Environment (liste dans client-impact-hub/DEPLOY.md)
 #
 # La base PostgreSQL n'est pas dans ce fichier : c'est celle que vous avez préparée.
@@ -9,7 +9,7 @@
 # dokploy-network ci-dessous permet à l'application de la joindre.
 
 services:
-  hub:
+  web:
     build:
       context: ./client-impact-hub
       dockerfile: Dockerfile
