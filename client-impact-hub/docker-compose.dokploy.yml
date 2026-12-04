@@ -1,0 +1,51 @@
+# Déploiement Dokploy (service de type "Compose").
+#
+#   Compose Path : ./client-impact-hub/docker-compose.dokploy.yml
+#   Domaine      : service "hub", port 80 (onglet Domains ; Dokploy configure Traefik et HTTPS)
+#   Variables    : onglet Environment (liste dans DEPLOY.md)
+#
+# La base PostgreSQL n'est pas dans ce fichier : c'est celle que vous avez préparée.
+# Si elle est gérée par Dokploy, mettre dans DB_HOST son "Internal Host" : le réseau
+# dokploy-network ci-dessous permet à l'application de la joindre.
+
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # Pas de "ports" : Traefik atteint le conteneur par le réseau Dokploy.
+    expose:
+      - "80"
+    environment:
+      APP_NAME: "Client Impact Hub"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: "${APP_KEY:?Définir APP_KEY (base64:...)}"
+      APP_URL: "${APP_URL:?Définir APP_URL, ex. https://hub.mondomaine.com}"
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: "${LOG_LEVEL:-warning}"
+
+      DB_CONNECTION: pgsql
+      DB_HOST: "${DB_HOST:?Définir DB_HOST}"
+      DB_PORT: "${DB_PORT:-5432}"
+      DB_DATABASE: "${DB_DATABASE:?Définir DB_DATABASE}"
+      DB_USERNAME: "${DB_USERNAME:?Définir DB_USERNAME}"
+      DB_PASSWORD: "${DB_PASSWORD:?Définir DB_PASSWORD}"
+
+      SESSION_DRIVER: database
+      SESSION_LIFETIME: "720"
+      # true par défaut : l'application est servie en HTTPS derrière Traefik.
+      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-true}"
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?Définir ADMIN_EMAIL}"
+      ADMIN_NAME: "${ADMIN_NAME:-Administrator}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Définir ADMIN_PASSWORD (10 caractères minimum)}"
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
