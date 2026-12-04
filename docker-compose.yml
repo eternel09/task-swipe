@@ -4,9 +4,10 @@
 #   Domaine      : service "web", port 80 (onglet Domains ; Dokploy configure Traefik et HTTPS)
 #   Variables    : onglet Environment (liste dans client-impact-hub/DEPLOY.md)
 #
-# La base PostgreSQL n'est pas dans ce fichier : c'est celle que vous avez préparée.
-# Si elle est gérée par Dokploy, mettre dans DB_HOST son "Internal Host" : le réseau
-# dokploy-network ci-dessous permet à l'application de la joindre.
+# Base de données : par défaut, le PostgreSQL inclus ci-dessous (service "db", données dans un volume).
+# Pour utiliser votre propre PostgreSQL, renseigner DB_HOST (et DB_PORT, DB_DATABASE, DB_USERNAME,
+# DB_PASSWORD) : l'application s'y connecte, et le service "db" inclus reste simplement inutilisé.
+# Si votre base est gérée par Dokploy, DB_HOST est son "Internal Host".
 
 services:
   web:
@@ -27,10 +28,11 @@ services:
       LOG_LEVEL: "${LOG_LEVEL:-warning}"
 
       DB_CONNECTION: pgsql
-      DB_HOST: "${DB_HOST:?Définir DB_HOST}"
+      # Facultatif : sans DB_HOST, l'application utilise le PostgreSQL inclus (service "db").
+      DB_HOST: "${DB_HOST:-db}"
       DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:?Définir DB_DATABASE}"
-      DB_USERNAME: "${DB_USERNAME:?Définir DB_USERNAME}"
+      DB_DATABASE: "${DB_DATABASE:-client_impact_hub}"
+      DB_USERNAME: "${DB_USERNAME:-hub}"
       DB_PASSWORD: "${DB_PASSWORD:?Définir DB_PASSWORD}"
 
       SESSION_DRIVER: database
@@ -43,8 +45,32 @@ services:
       ADMIN_EMAIL: "${ADMIN_EMAIL:?Définir ADMIN_EMAIL}"
       ADMIN_NAME: "${ADMIN_NAME:-Administrator}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Définir ADMIN_PASSWORD (10 caractères minimum)}"
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - dokploy-network
+
+  # PostgreSQL inclus, utilisé quand DB_HOST n'est pas renseigné.
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-client_impact_hub}"
+      POSTGRES_USER: "${DB_USERNAME:-hub}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Définir DB_PASSWORD}"
+    volumes:
+      - client-impact-hub-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - dokploy-network
+
+volumes:
+  client-impact-hub-pg:
 
 networks:
   dokploy-network:
