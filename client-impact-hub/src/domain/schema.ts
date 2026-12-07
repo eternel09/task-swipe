@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ATTENTIONS, CLIENT_SCOPES, IMPACT_NATURES, ITEM_TYPES, JOURNAL_KINDS, PRIORITIES, STATUSES } from "./types";
+import { ATTENTIONS, CLIENT_SCOPES, DEFAULT_REFS, IMPACT_NATURES, ITEM_TYPES, JOURNAL_KINDS, PRIORITIES, STATUSES, STEP_STATES } from "./types";
 import { isValidStage } from "./lifecycle";
 
 const iso = z.string().min(8);
@@ -68,7 +68,24 @@ export const ReviewSchema = z.object({
   createdAt: iso,
 });
 
+const StepSchema = z.object({ state: z.enum(STEP_STATES), date: iso.optional(), note: z.string().optional() });
+
+export const ContractSchema = z.object({
+  id: z.string().min(1),
+  ref: z.number().int().positive(),
+  province: z.string(),
+  client: z.string().min(1, "Client is required"),
+  steps: z.object({ prospection: StepSchema, risk: StepSchema, compliance: StepSchema, legal: StepSchema }),
+  status: z.string(),
+  notes: z.string().optional(),
+  createdAt: iso,
+  updatedAt: iso,
+});
+
 export const RefListsSchema = z.object({
+  // Added with the contracts module: older backups do not have them.
+  provinces: z.array(z.string()).default(() => [...DEFAULT_REFS.provinces]),
+  contractStatuses: z.array(z.string()).default(() => [...DEFAULT_REFS.contractStatuses]),
   domains: z.array(z.string()),
   products: z.array(z.string()),
   teams: z.array(z.string()),
@@ -101,6 +118,7 @@ export const DataSetSchema = z.object({
   journal: z.array(JournalSchema),
   actions: z.array(ActionSchema),
   reviews: z.array(ReviewSchema),
+  contracts: z.array(ContractSchema).default([]),
   refs: RefListsSchema,
   settings: SettingsSchema,
   views: z.array(SavedViewSchema).default([]),

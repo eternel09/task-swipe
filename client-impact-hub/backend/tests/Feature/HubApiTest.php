@@ -57,7 +57,7 @@ class HubApiTest extends TestCase
         $loaded = $this->getJson('/api/data')->assertOk()->json();
 
         $byId = fn (array $rows) => collect($rows)->sortBy('id')->values()->all();
-        foreach (['items', 'journal', 'actions', 'reviews'] as $kind) {
+        foreach (['items', 'journal', 'actions', 'reviews', 'contracts'] as $kind) {
             $this->assertEquals($byId($demo[$kind]), $byId($loaded[$kind]), "$kind differ after a round trip");
         }
         $this->assertEquals($demo['refs'], $loaded['refs']);
@@ -142,6 +142,45 @@ class HubApiTest extends TestCase
         $this->assertSame('', $loaded['settings']['bankName']);
         $this->assertContains('Compliance', $loaded['refs']['teams']);
         $this->assertStringContainsString('"filters":{}', $this->getJson('/api/data')->getContent());
+    }
+
+    public function test_contracts_are_stored_updated_validated_and_deleted(): void
+    {
+        $demo = $this->demo();
+        $this->actingAs($this->user());
+        $this->putJson('/api/data', $demo)->assertOk();
+        $this->assertDatabaseCount('contracts', count($demo['contracts']));
+
+        $contract = $demo['contracts'][1];
+        $contract['steps']['legal'] = ['state' => 'Cleared', 'date' => '2026-12-05', 'note' => 'Avis favorable.'];
+        $contract['status'] = 'Signed';
+        $this->postJson('/api/contracts', ['contracts' => [$contract]])->assertOk();
+        $loaded = collect($this->getJson('/api/data')->json('contracts'))->firstWhere('id', $contract['id']);
+        $this->assertSame('Signed', $loaded['status']);
+        $this->assertEquals(['state' => 'Cleared', 'date' => '2026-12-05', 'note' => 'Avis favorable.'], $loaded['steps']['legal']);
+        $this->assertDatabaseCount('contracts', count($demo['contracts']));
+
+        $bad = $contract;
+        $bad['steps']['risk']['state'] = 'Maybe';
+        $this->postJson('/api/contracts', ['contracts' => [$bad]])->assertStatus(422);
+        unset($bad['steps']['risk']);
+        $this->postJson('/api/contracts', ['contracts' => [$bad]])->assertStatus(422);
+
+        $this->postJson('/api/contracts/delete', ['ids' => [$contract['id']]])->assertOk();
+        $this->assertDatabaseMissing('contracts', ['id' => $contract['id']]);
+        $this->assertDatabaseCount('items', count($demo['items']));
+    }
+
+    public function test_a_data_set_from_before_the_contracts_module_is_still_accepted(): void
+    {
+        $demo = $this->demo();
+        unset($demo['contracts'], $demo['refs']['provinces'], $demo['refs']['contractStatuses']);
+        $this->actingAs($this->user());
+        $this->putJson('/api/data', $demo)->assertOk();
+        $loaded = $this->getJson('/api/data')->json();
+        $this->assertSame([], $loaded['contracts']);
+        $this->assertContains('Kinshasa', $loaded['refs']['provinces']);
+        $this->assertContains('Signed', $loaded['refs']['contractStatuses']);
     }
 
     public function test_the_front_end_is_served_with_security_headers(): void

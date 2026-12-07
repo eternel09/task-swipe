@@ -94,7 +94,40 @@ export interface Person {
   team: string;
 }
 
+export const STEP_STATES = ["Pending", "In progress", "Cleared", "Rejected"] as const;
+export type StepState = (typeof STEP_STATES)[number];
+
+/** The four validations a client contract goes through, in order. */
+export const CONTRACT_STEPS = [
+  { key: "prospection", label: "Prospecting visit", header: "VISITE DE PROSPECTION" },
+  { key: "risk", label: "Risk assessment", header: "EVALUATION DE RISQUE" },
+  { key: "compliance", label: "Compliance opinion", header: "AVIS CONFORMITE" },
+  { key: "legal", label: "Legal opinion", header: "AVIS JURIDIQUE" },
+] as const;
+export type ContractStepKey = (typeof CONTRACT_STEPS)[number]["key"];
+
+export interface ContractStep {
+  state: StepState;
+  date?: string;
+  /** Free comment. On import, the original cell text is kept here. */
+  note?: string;
+}
+
+export interface Contract {
+  id: string;
+  ref: number;
+  province: string;
+  client: string;
+  steps: Record<ContractStepKey, ContractStep>;
+  status: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RefLists {
+  provinces: string[];
+  contractStatuses: string[];
   domains: string[];
   products: string[];
   teams: string[];
@@ -105,6 +138,7 @@ export interface RefLists {
 }
 
 export type RefListKey = Exclude<keyof RefLists, "people">;
+export type ItemRefKey = Exclude<RefListKey, "provinces" | "contractStatuses">;
 
 export interface Settings {
   bankName: string;
@@ -141,6 +175,7 @@ export interface DataSet {
   journal: JournalEntry[];
   actions: Action[];
   reviews: Review[];
+  contracts: Contract[];
   refs: RefLists;
   settings: Settings;
   views: SavedView[];
@@ -153,7 +188,15 @@ export const DEFAULT_SETTINGS: Settings = {
   staleDays: 14,
 };
 
+export const DRC_PROVINCES = [
+  "Kinshasa", "Kongo Central", "Kwango", "Kwilu", "Mai-Ndombe", "Équateur", "Mongala", "Nord-Ubangi", "Sud-Ubangi", "Tshuapa",
+  "Tshopo", "Bas-Uele", "Haut-Uele", "Ituri", "Nord-Kivu", "Sud-Kivu", "Maniema", "Haut-Katanga", "Haut-Lomami", "Lualaba",
+  "Tanganyika", "Kasaï", "Kasaï-Central", "Kasaï-Oriental", "Lomami", "Sankuru",
+];
+
 export const DEFAULT_REFS: RefLists = {
+  provinces: [...DRC_PROVINCES],
+  contractStatuses: ["In progress", "Signed", "On hold", "Rejected"],
   domains: ["Cash Management", "Commerce International"],
   products: [],
   teams: ["IT", "Business", "Operations", "Risk", "Data", "RM", "Commerce International"],
@@ -168,6 +211,7 @@ export const emptyDataSet = (): DataSet => ({
   journal: [],
   actions: [],
   reviews: [],
+  contracts: [],
   refs: structuredClone(DEFAULT_REFS),
   settings: { ...DEFAULT_SETTINGS },
   views: [],

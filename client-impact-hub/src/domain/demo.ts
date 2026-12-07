@@ -1,7 +1,8 @@
 // Fictional demo portfolio. Every client and person name is invented.
 import { deriveStatus } from "./lifecycle";
 import type { Action, Attention, DataSet, ImpactNature, Item, ItemType, JournalEntry, Priority, RefLists, Review } from "./types";
-import { DEFAULT_SETTINGS } from "./types";
+import { DEFAULT_SETTINGS, DRC_PROVINCES } from "./types";
+import { demoContracts } from "./contracts";
 import { addDays, isoDay, uid } from "./util";
 
 interface Seed {
@@ -51,6 +52,8 @@ const SEEDS: Seed[] = [
 ];
 
 export const DEMO_REFS: RefLists = {
+  provinces: [...DRC_PROVINCES],
+  contractStatuses: ["In progress", "Signed", "On hold", "Rejected"],
   domains: ["Cash Management", "Commerce International"],
   products: ["SWIFT payments", "MT940 statements", "Time deposits", "E-banking portal", "Payment certificates", "E-receipts", "Account statements", "Core banking", "Reporting", "Trade finance"],
   teams: ["IT", "Business", "Operations", "Risk", "Data", "RM", "Commerce International"],
@@ -63,7 +66,7 @@ export const DEMO_REFS: RefLists = {
     { name: "Samuel Nkosi", team: "RM" },
     { name: "Odile Tshimanga", team: "Commerce International" },
   ],
-  clients: ["Aurelis Télécom", "Brasseries Kimya", "Minéra Katala", "Agro-Savane SA", "Transports Mbila"],
+  clients: ["Aurelis Télécom", "Brasseries Kimya", "Minéra Katala", "Agro-Savane SA", "Transports Mbila", "Fonderies du Sud", "Cimenterie Lukala", "Cuivres de Kolwa", "Logistique Dilolo", "Coopérative Virunga Café", "Port Sec de Matadi", "Sucrière du Bas-Fleuve", "Scieries de la Lindi", "Diamants Mbuji"],
   segments: ["Corporate", "PSI", "SME"],
   regions: ["ALL", "HO"],
 };
@@ -137,5 +140,5 @@ export function buildDemo(today = isoDay()): DataSet {
     mk(-35, r2, ["Confirm accountable owners and target dates for all open items.", "Prioritize CR finalization for the reporting enhancements.", "Review progress every two weeks until the backlog is reduced."]),
     mk(-14, r3, ["Confirm accountable owners and target dates for the items still missing them.", "Escalate the SWIFT payments issue until service stability is confirmed.", "Prioritize CR finalization, UAT and regression testing, and go-live decisions.", "Review progress every two weeks until the open-item backlog is materially reduced."]),
   ];
-  return { items, journal, actions, reviews, refs: structuredClone(DEMO_REFS), settings: { ...DEFAULT_SETTINGS, bankName: "Banque Démo" }, views: [] };
+  return { items, journal, actions, reviews, contracts: demoContracts(today), refs: structuredClone(DEMO_REFS), settings: { ...DEFAULT_SETTINGS, bankName: "Banque Démo" }, views: [] };
 }

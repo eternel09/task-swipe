@@ -1,7 +1,7 @@
 {
  "items": [
   {
-   "id": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+   "id": "accbb15d-aa2e-4638-95fb-f524271668a3",
    "ref": 1,
    "domain": "Cash Management",
    "title": "SWIFT payments posted on the e-banking portal but not executed",
@@ -32,7 +32,7 @@
    "updatedAt": "2026-11-14T09:00:00.000Z"
   },
   {
-   "id": "87cef96b-0c43-46f6-82bc-0f8c57c45aa1",
+   "id": "8bd87b60-15c7-47c7-8adb-8d7346fa2206",
    "ref": 2,
    "domain": "Cash Management",
    "title": "Retail accounts migration to the new core banking platform",
@@ -63,7 +63,7 @@
    "updatedAt": "2026-11-08T09:00:00.000Z"
   },
   {
-   "id": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+   "id": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
    "ref": 3,
    "domain": "Cash Management",
    "title": "Payment certificates: extremely slow issuance for the consular fees project",
@@ -95,7 +95,7 @@
    "updatedAt": "2026-11-11T09:00:00.000Z"
   },
   {
-   "id": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+   "id": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
    "ref": 4,
    "domain": "Cash Management",
    "title": "End-of-day pending operations report for relationship managers",
@@ -126,7 +126,7 @@
    "updatedAt": "2026-11-09T09:00:00.000Z"
   },
   {
-   "id": "25258bde-fe75-43ae-bbc3-ea1d449fb254",
+   "id": "0d6cfd4c-bd01-4ef9-ac7d-0a1ea8e581d2",
    "ref": 5,
    "domain": "Cash Management",
    "title": "Automatic tax payment certificates for corporate clients",
@@ -159,7 +159,7 @@
    "updatedAt": "2026-11-01T09:00:00.000Z"
   },
   {
-   "id": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+   "id": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
    "ref": 6,
    "domain": "Cash Management",
    "title": "Time deposits: auto-renewal and auto-closure control",
@@ -192,7 +192,7 @@
    "updatedAt": "2026-11-12T09:00:00.000Z"
   },
   {
-   "id": "b3cadcd0-d06f-4eee-aa99-b0d004f1a9c8",
+   "id": "2f8c1b54-e76d-4346-92f4-5523d146dc4a",
    "ref": 7,
    "domain": "Cash Management",
    "title": "Time deposits: inaccurate interest computation",
@@ -225,7 +225,7 @@
    "updatedAt": "2026-11-13T09:00:00.000Z"
   },
   {
-   "id": "03259b54-9e76-4d8d-b989-193ba9ac0277",
+   "id": "4bc43d29-8108-4005-8bf6-957134ddeb2c",
    "ref": 8,
    "domain": "Cash Management",
    "title": "Time deposits: maturity monitoring dashboard for relationship managers",
@@ -253,7 +253,7 @@
    "updatedAt": "2026-10-26T09:00:00.000Z"
   },
   {
-   "id": "9ee77b29-17bd-418e-8244-3897558eed0a",
+   "id": "fa4930de-6fce-4731-8ceb-06cc67a46cca",
    "ref": 9,
    "domain": "Cash Management",
    "title": "Electronic receipts for cash collection",
@@ -287,7 +287,7 @@
    "updatedAt": "2026-11-10T09:00:00.000Z"
   },
   {
-   "id": "d1a47453-91e6-48ee-9de8-d581ed882451",
+   "id": "eaf19aed-cb29-4e42-b730-61660bd0648b",
    "ref": 10,
    "domain": "Cash Management",
    "title": "Daily reports on incoming and outgoing flows",
@@ -317,7 +317,7 @@
    "updatedAt": "2026-11-07T09:00:00.000Z"
   },
   {
-   "id": "8f15a422-ecd1-415f-aaab-9a000c3c546c",
+   "id": "7ec12c8b-70af-4ecf-a3f4-b7d9e2b3c780",
    "ref": 11,
    "domain": "Cash Management",
    "title": "Cash withdrawal vouchers fail in core banking after several agent operations",
@@ -346,7 +346,7 @@
    "updatedAt": "2026-10-30T09:00:00.000Z"
   },
   {
-   "id": "10a59d26-08f8-4180-833f-58b70006591c",
+   "id": "1167df28-a253-419a-9e75-8e89cd8dcb20",
    "ref": 12,
    "domain": "Cash Management",
    "title": "MT940 statements not delivered every morning",
@@ -378,7 +378,7 @@
    "updatedAt": "2026-11-15T09:00:00.000Z"
   },
   {
-   "id": "5c175d10-be05-4d45-9be5-5a651160efe0",
+   "id": "2511ee91-dc18-40fb-82e0-96f07807009b",
    "ref": 13,
    "domain": "Cash Management",
    "title": "Certified bank statements downloadable from the e-banking portal",
@@ -410,7 +410,7 @@
    "updatedAt": "2026-11-06T09:00:00.000Z"
   },
   {
-   "id": "127b6b3b-118e-4990-9644-5ce84886d6e2",
+   "id": "f9ec77cb-edf1-4c82-90fc-0954a5f918f0",
    "ref": 14,
    "domain": "Commerce International",
    "title": "Import licence validation blocked on the single-window platform",
@@ -441,7 +441,7 @@
    "updatedAt": "2026-11-04T09:00:00.000Z"
   },
   {
-   "id": "a1d10c8c-830f-48df-84dc-2ae437c3a204",
+   "id": "6c802359-88eb-4c50-8c72-c7b88c14d2b7",
    "ref": 15,
    "domain": "Cash Management",
    "title": "Bulk salary file rejected for a formatting error",
@@ -477,127 +477,127 @@
  ],
  "journal": [
   {
-   "id": "a6fb2211-4ca2-4136-b1ad-0f5dd27d7a22",
-   "itemId": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+   "id": "a1b01150-41ae-402c-b32e-e30de004291e",
+   "itemId": "accbb15d-aa2e-4638-95fb-f524271668a3",
    "date": "2026-11-05T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Incident reproduit en pré-production : les opérations sont postées mais restent bloquées dans la file d'attente du connecteur SWIFT."
   },
   {
-   "id": "ba1e36bf-d0a3-4b7e-ae5f-f87e3adb8678",
-   "itemId": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+   "id": "89f6dcea-4b23-422d-8b65-cd3d2d26f1ca",
+   "itemId": "accbb15d-aa2e-4638-95fb-f524271668a3",
    "date": "2026-11-14T09:00:00.000Z",
    "kind": "Action note",
    "text": "Le cas reste en observation. Un correctif du connecteur est en test, résultat attendu en fin de semaine."
   },
   {
-   "id": "f12b2e8c-4fe0-437d-bf7b-31af0cb1cc50",
-   "itemId": "87cef96b-0c43-46f6-82bc-0f8c57c45aa1",
+   "id": "864936c6-a08d-42d9-b335-1e0d0b9b1e38",
+   "itemId": "8bd87b60-15c7-47c7-8adb-8d7346fa2206",
    "date": "2026-11-08T09:00:00.000Z",
    "kind": "IT comment",
    "text": "CR done and all support provided. Waiting for the business sign-off on the cut-over date."
   },
   {
-   "id": "7238f5f3-c865-4479-bfdc-75e13ed7839f",
-   "itemId": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+   "id": "63be80e4-48ac-4588-a438-26c785780a6e",
+   "itemId": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
    "date": "2026-10-28T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Une extraction complète de l'activité a été remise au client sur support sécurisé."
   },
   {
-   "id": "b6034979-321b-4c05-9d0b-92f6018c97b0",
-   "itemId": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+   "id": "340a54a6-5135-4fec-8f28-2a67eed75083",
+   "itemId": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
    "date": "2026-11-11T09:00:00.000Z",
    "kind": "Action note",
    "text": "Un nouveau problème est survenu sur l'accès au portail. Une ressource dédiée doit être allouée au client."
   },
   {
-   "id": "37c40d12-fde8-4e00-a2ae-ee810ecaebb3",
-   "itemId": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+   "id": "e4de9d4a-89f6-4d9f-9ec6-d87b088edc30",
+   "itemId": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
    "date": "2026-11-09T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Please share the CR."
   },
   {
-   "id": "f9c27b08-8d11-4ad6-ad8b-651f0031128e",
-   "itemId": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+   "id": "24f660a5-9108-429c-a7f5-aee085ce2563",
+   "itemId": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
    "date": "2026-11-09T09:00:00.000Z",
    "kind": "Action note",
    "text": "Rédaction du CR par le Business, avec l'assistance de l'IT."
   },
   {
-   "id": "30c70a73-942a-4019-849b-6346c4f2b915",
-   "itemId": "25258bde-fe75-43ae-bbc3-ea1d449fb254",
+   "id": "566aa72f-94fc-4b5e-b2c3-fc7ffb39022c",
+   "itemId": "0d6cfd4c-bd01-4ef9-ac7d-0a1ea8e581d2",
    "date": "2026-11-01T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Expliciter le problème afin d'orienter le contenu du CR à rédiger."
   },
   {
-   "id": "c123c3f5-3e94-464c-98eb-269e9267810b",
-   "itemId": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+   "id": "c139f141-fb26-40e5-a4b0-176c89337b94",
+   "itemId": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
    "date": "2026-11-12T09:00:00.000Z",
    "kind": "Action note",
    "text": "Ops et Business : tests de non-régression en cours, 60 % des cas passés."
   },
   {
-   "id": "52db2706-c734-4634-a1c7-09b44322e09d",
-   "itemId": "b3cadcd0-d06f-4eee-aa99-b0d004f1a9c8",
+   "id": "b935bfc2-34e7-47ba-a030-09ee16a03eea",
+   "itemId": "2f8c1b54-e76d-4346-92f4-5523d146dc4a",
    "date": "2026-11-13T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Development on going. Risk required IT to review the solution deployed in Test."
   },
   {
-   "id": "2cf4d0ce-0eea-4cef-8870-54e4253b6258",
-   "itemId": "03259b54-9e76-4d8d-b989-193ba9ac0277",
+   "id": "1a4677e9-16bf-43b0-a4b5-2fd3d59cecc5",
+   "itemId": "4bc43d29-8108-4005-8bf6-957134ddeb2c",
    "date": "2026-10-26T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Data team to revert with an estimate."
   },
   {
-   "id": "b6c086ec-198e-44f6-91b8-e8d00b96e87a",
-   "itemId": "9ee77b29-17bd-418e-8244-3897558eed0a",
+   "id": "669f738f-01ff-462d-b6b9-c4f9823436f9",
+   "itemId": "fa4930de-6fce-4731-8ceb-06cc67a46cca",
    "date": "2026-11-10T09:00:00.000Z",
    "kind": "Action note",
    "text": "Confirmation obtenue que les reçus électroniques sont émis par la banque. Le client doit revenir avec une confirmation écrite."
   },
   {
-   "id": "1331a1c5-9064-4507-ba06-a5f648941c61",
-   "itemId": "d1a47453-91e6-48ee-9de8-d581ed882451",
+   "id": "53372505-9705-4375-b25e-25c79c2fbc3e",
+   "itemId": "eaf19aed-cb29-4e42-b730-61660bd0648b",
    "date": "2026-11-07T09:00:00.000Z",
    "kind": "Action note",
    "text": "Un workaround intérimaire a été trouvé à partir du rapport du dashboard."
   },
   {
-   "id": "c13f4295-fb3c-44ad-ac36-2631c97c9051",
-   "itemId": "8f15a422-ecd1-415f-aaab-9a000c3c546c",
+   "id": "f7330e8e-9529-455f-b00d-fc17f92a5185",
+   "itemId": "7ec12c8b-70af-4ecf-a3f4-b7d9e2b3c780",
    "date": "2026-10-30T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Le RM doit transmettre le contact du client qui se plaint."
   },
   {
-   "id": "011ec22d-0568-4df8-b2ed-976ba8ed0717",
-   "itemId": "10a59d26-08f8-4180-833f-58b70006591c",
+   "id": "f75ad67c-b3e7-4a91-92e0-2b95c3a1f679",
+   "itemId": "1167df28-a253-419a-9e75-8e89cd8dcb20",
    "date": "2026-11-15T09:00:00.000Z",
    "kind": "IT comment",
    "text": "Analyse en cours : le paramétrage du canal d'envoi a été modifié lors de la dernière mise en production."
   },
   {
-   "id": "423af262-5706-4b07-bcd3-86095f9f8cef",
-   "itemId": "5c175d10-be05-4d45-9be5-5a651160efe0",
+   "id": "ac90fc6c-4277-43dc-b2a6-6a0fe57f60f5",
+   "itemId": "2511ee91-dc18-40fb-82e0-96f07807009b",
    "date": "2026-11-06T09:00:00.000Z",
    "kind": "IT comment",
    "text": "CR nécessaire pour ce cas."
   },
   {
-   "id": "e2c3c52d-ea82-4f44-86ff-7ce67236002b",
-   "itemId": "127b6b3b-118e-4990-9644-5ce84886d6e2",
+   "id": "0ccf96a8-fa77-401a-b851-a95b27ede393",
+   "itemId": "f9ec77cb-edf1-4c82-90fc-0954a5f918f0",
    "date": "2026-11-04T09:00:00.000Z",
    "kind": "Action note",
    "text": "Le client doit joindre les justificatifs requis et les licences correspondantes."
   },
   {
-   "id": "40e953cc-6a6f-4c83-9a9f-3bfe5e2a26d6",
-   "itemId": "a1d10c8c-830f-48df-84dc-2ae437c3a204",
+   "id": "33d837a6-d925-4a23-aec4-2e3a3a1405a1",
+   "itemId": "6c802359-88eb-4c50-8c72-c7b88c14d2b7",
    "date": "2026-11-08T09:00:00.000Z",
    "kind": "Decision",
    "text": "Gabarit corrigé, deux paies passées sans rejet. Dossier clos avec l'accord du client."
@@ -605,88 +605,88 @@
  ],
  "actions": [
   {
-   "id": "4a250256-094c-41ad-81b8-dbb939172235",
-   "itemId": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+   "id": "e87d0899-fd0c-4dd3-88a8-39fb2e59d890",
+   "itemId": "accbb15d-aa2e-4638-95fb-f524271668a3",
    "description": "Share the root-cause report with Operations",
    "owner": "Hervé Malonda",
    "dueDate": "2026-11-16",
    "status": "Open"
   },
   {
-   "id": "2e4779dd-a05d-4ee8-851b-68840a242c64",
-   "itemId": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+   "id": "dd31f388-f146-4b91-bd4d-398e3b708aae",
+   "itemId": "accbb15d-aa2e-4638-95fb-f524271668a3",
    "description": "Confirm two clean payment runs after the fix",
    "owner": "Operations",
    "dueDate": "2026-11-22",
    "status": "Open"
   },
   {
-   "id": "f8c96ab3-0c6d-473f-83e8-59f553df3d96",
-   "itemId": "87cef96b-0c43-46f6-82bc-0f8c57c45aa1",
+   "id": "371ad464-14ac-401e-99b3-183389863e11",
+   "itemId": "8bd87b60-15c7-47c7-8adb-8d7346fa2206",
    "description": "Send the project plan to the requesting client",
    "owner": "Clarisse Mbuyi",
    "dueDate": "2026-11-20",
    "status": "Open"
   },
   {
-   "id": "2346bef4-d968-4d1b-bb12-f784339ad7db",
-   "itemId": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+   "id": "6416fda2-4e8e-4cca-9fb8-91bdd2fe2bd1",
+   "itemId": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
    "description": "Name a dedicated IT resource for the client",
    "owner": "IT",
    "dueDate": "2026-11-15",
    "status": "Open"
   },
   {
-   "id": "6ce56f08-4583-4555-a17f-233a1982e8d8",
-   "itemId": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+   "id": "27795313-c3e0-4642-ade2-e39f0212bc89",
+   "itemId": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
    "description": "Draft the CR with IT support",
    "owner": "Louise Kanza",
    "dueDate": "2026-11-25",
    "status": "Open"
   },
   {
-   "id": "a648cf98-76b3-4564-85be-e3a7d40b520e",
-   "itemId": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+   "id": "99a26ea6-4d1c-47a0-b6b9-b45c86e0971a",
+   "itemId": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
    "description": "Run the remaining regression cases",
    "owner": "Patrick Ilunga",
    "dueDate": "2026-11-21",
    "status": "Open"
   },
   {
-   "id": "f514221b-7f17-49b7-a909-c1360190aef9",
-   "itemId": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+   "id": "d41d5993-3af7-428f-a03a-515d54662a45",
+   "itemId": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
    "description": "Confirm test results to Risk",
    "owner": "Operations",
    "dueDate": "2026-11-27",
    "status": "Open"
   },
   {
-   "id": "e946b4b3-0ab6-497f-b266-d1bd6b762e7c",
-   "itemId": "b3cadcd0-d06f-4eee-aa99-b0d004f1a9c8",
+   "id": "c3261371-a965-4416-94c7-279520cab347",
+   "itemId": "2f8c1b54-e76d-4346-92f4-5523d146dc4a",
    "description": "Review the fix deployed in Test",
    "owner": "Risk",
    "dueDate": "2026-11-19",
    "status": "Open"
   },
   {
-   "id": "35943c52-05e9-4406-b593-9024b8b0f753",
-   "itemId": "9ee77b29-17bd-418e-8244-3897558eed0a",
+   "id": "eeeaea1c-e2ac-47f6-aaa8-47e9783b6bfe",
+   "itemId": "fa4930de-6fce-4731-8ceb-06cc67a46cca",
    "description": "Obtain the client's written confirmation",
    "owner": "Louise Kanza",
    "dueDate": "2026-11-23",
    "status": "Open"
   },
   {
-   "id": "ad1af9a7-051e-4d14-91a7-75f131a28fb9",
-   "itemId": "8f15a422-ecd1-415f-aaab-9a000c3c546c",
+   "id": "dbf2d2d2-414a-4a48-985e-6afb8786bb5c",
+   "itemId": "7ec12c8b-70af-4ecf-a3f4-b7d9e2b3c780",
    "description": "Send the client contact to IT",
    "owner": "Samuel Nkosi",
    "dueDate": "2026-11-11",
    "status": "Open"
   },
   {
-   "id": "ff2048df-3471-40a1-8807-a02533d3ec31",
-   "itemId": "10a59d26-08f8-4180-833f-58b70006591c",
+   "id": "a6d0efd2-da79-473e-9212-bb9e11e7d5e0",
+   "itemId": "1167df28-a253-419a-9e75-8e89cd8dcb20",
    "description": "Fix the delivery channel configuration",
    "owner": "Mechack Lutumba",
    "dueDate": "2026-11-19",
@@ -695,7 +695,7 @@
  ],
  "reviews": [
   {
-   "id": "8354c9d9-51d0-4b7c-b3a2-94d8a5d15a43",
+   "id": "98a36c02-371c-4cdd-9813-75eda72c3d61",
    "asOf": "2026-09-22",
    "title": "Client impact review",
    "presenter": "Product and sales quality manager",
@@ -705,7 +705,7 @@
    ],
    "snapshot": [
     {
-     "id": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+     "id": "accbb15d-aa2e-4638-95fb-f524271668a3",
      "ref": 1,
      "domain": "Cash Management",
      "title": "SWIFT payments posted on the e-banking portal but not executed",
@@ -735,7 +735,7 @@
      "updatedAt": "2026-11-14T09:00:00.000Z"
     },
     {
-     "id": "87cef96b-0c43-46f6-82bc-0f8c57c45aa1",
+     "id": "8bd87b60-15c7-47c7-8adb-8d7346fa2206",
      "ref": 2,
      "domain": "Cash Management",
      "title": "Retail accounts migration to the new core banking platform",
@@ -766,7 +766,7 @@
      "updatedAt": "2026-11-08T09:00:00.000Z"
     },
     {
-     "id": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+     "id": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
      "ref": 3,
      "domain": "Cash Management",
      "title": "Payment certificates: extremely slow issuance for the consular fees project",
@@ -797,7 +797,7 @@
      "updatedAt": "2026-11-11T09:00:00.000Z"
     },
     {
-     "id": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+     "id": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
      "ref": 4,
      "domain": "Cash Management",
      "title": "End-of-day pending operations report for relationship managers",
@@ -828,7 +828,7 @@
      "updatedAt": "2026-11-09T09:00:00.000Z"
     },
     {
-     "id": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+     "id": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
      "ref": 6,
      "domain": "Cash Management",
      "title": "Time deposits: auto-renewal and auto-closure control",
@@ -860,7 +860,7 @@
      "updatedAt": "2026-11-12T09:00:00.000Z"
     },
     {
-     "id": "b3cadcd0-d06f-4eee-aa99-b0d004f1a9c8",
+     "id": "2f8c1b54-e76d-4346-92f4-5523d146dc4a",
      "ref": 7,
      "domain": "Cash Management",
      "title": "Time deposits: inaccurate interest computation",
@@ -892,7 +892,7 @@
      "updatedAt": "2026-11-13T09:00:00.000Z"
     },
     {
-     "id": "03259b54-9e76-4d8d-b989-193ba9ac0277",
+     "id": "4bc43d29-8108-4005-8bf6-957134ddeb2c",
      "ref": 8,
      "domain": "Cash Management",
      "title": "Time deposits: maturity monitoring dashboard for relationship managers",
@@ -920,7 +920,7 @@
      "updatedAt": "2026-10-26T09:00:00.000Z"
     },
     {
-     "id": "9ee77b29-17bd-418e-8244-3897558eed0a",
+     "id": "fa4930de-6fce-4731-8ceb-06cc67a46cca",
      "ref": 9,
      "domain": "Cash Management",
      "title": "Electronic receipts for cash collection",
@@ -953,7 +953,7 @@
      "updatedAt": "2026-11-10T09:00:00.000Z"
     },
     {
-     "id": "d1a47453-91e6-48ee-9de8-d581ed882451",
+     "id": "eaf19aed-cb29-4e42-b730-61660bd0648b",
      "ref": 10,
      "domain": "Cash Management",
      "title": "Daily reports on incoming and outgoing flows",
@@ -982,7 +982,7 @@
      "updatedAt": "2026-11-07T09:00:00.000Z"
     },
     {
-     "id": "127b6b3b-118e-4990-9644-5ce84886d6e2",
+     "id": "f9ec77cb-edf1-4c82-90fc-0954a5f918f0",
      "ref": 14,
      "domain": "Commerce International",
      "title": "Import licence validation blocked on the single-window platform",
@@ -1015,7 +1015,7 @@
    "createdAt": "2026-09-22T09:00:00.000Z"
   },
   {
-   "id": "0e559524-a54b-46b2-b2d2-f3e581094913",
+   "id": "3b079c2e-da0b-4a4d-abac-3b85ca4a2798",
    "asOf": "2026-10-13",
    "title": "Client impact review",
    "presenter": "Product and sales quality manager",
@@ -1026,7 +1026,7 @@
    ],
    "snapshot": [
     {
-     "id": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+     "id": "accbb15d-aa2e-4638-95fb-f524271668a3",
      "ref": 1,
      "domain": "Cash Management",
      "title": "SWIFT payments posted on the e-banking portal but not executed",
@@ -1056,7 +1056,7 @@
      "updatedAt": "2026-11-14T09:00:00.000Z"
     },
     {
-     "id": "87cef96b-0c43-46f6-82bc-0f8c57c45aa1",
+     "id": "8bd87b60-15c7-47c7-8adb-8d7346fa2206",
      "ref": 2,
      "domain": "Cash Management",
      "title": "Retail accounts migration to the new core banking platform",
@@ -1087,7 +1087,7 @@
      "updatedAt": "2026-11-08T09:00:00.000Z"
     },
     {
-     "id": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+     "id": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
      "ref": 3,
      "domain": "Cash Management",
      "title": "Payment certificates: extremely slow issuance for the consular fees project",
@@ -1119,7 +1119,7 @@
      "updatedAt": "2026-11-11T09:00:00.000Z"
     },
     {
-     "id": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+     "id": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
      "ref": 4,
      "domain": "Cash Management",
      "title": "End-of-day pending operations report for relationship managers",
@@ -1150,7 +1150,7 @@
      "updatedAt": "2026-11-09T09:00:00.000Z"
     },
     {
-     "id": "25258bde-fe75-43ae-bbc3-ea1d449fb254",
+     "id": "0d6cfd4c-bd01-4ef9-ac7d-0a1ea8e581d2",
      "ref": 5,
      "domain": "Cash Management",
      "title": "Automatic tax payment certificates for corporate clients",
@@ -1183,7 +1183,7 @@
      "updatedAt": "2026-11-01T09:00:00.000Z"
     },
     {
-     "id": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+     "id": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
      "ref": 6,
      "domain": "Cash Management",
      "title": "Time deposits: auto-renewal and auto-closure control",
@@ -1215,7 +1215,7 @@
      "updatedAt": "2026-11-12T09:00:00.000Z"
     },
     {
-     "id": "b3cadcd0-d06f-4eee-aa99-b0d004f1a9c8",
+     "id": "2f8c1b54-e76d-4346-92f4-5523d146dc4a",
      "ref": 7,
      "domain": "Cash Management",
      "title": "Time deposits: inaccurate interest computation",
@@ -1247,7 +1247,7 @@
      "updatedAt": "2026-11-13T09:00:00.000Z"
     },
     {
-     "id": "03259b54-9e76-4d8d-b989-193ba9ac0277",
+     "id": "4bc43d29-8108-4005-8bf6-957134ddeb2c",
      "ref": 8,
      "domain": "Cash Management",
      "title": "Time deposits: maturity monitoring dashboard for relationship managers",
@@ -1275,7 +1275,7 @@
      "updatedAt": "2026-10-26T09:00:00.000Z"
     },
     {
-     "id": "9ee77b29-17bd-418e-8244-3897558eed0a",
+     "id": "fa4930de-6fce-4731-8ceb-06cc67a46cca",
      "ref": 9,
      "domain": "Cash Management",
      "title": "Electronic receipts for cash collection",
@@ -1308,7 +1308,7 @@
      "updatedAt": "2026-11-10T09:00:00.000Z"
     },
     {
-     "id": "d1a47453-91e6-48ee-9de8-d581ed882451",
+     "id": "eaf19aed-cb29-4e42-b730-61660bd0648b",
      "ref": 10,
      "domain": "Cash Management",
      "title": "Daily reports on incoming and outgoing flows",
@@ -1337,7 +1337,7 @@
      "updatedAt": "2026-11-07T09:00:00.000Z"
     },
     {
-     "id": "127b6b3b-118e-4990-9644-5ce84886d6e2",
+     "id": "f9ec77cb-edf1-4c82-90fc-0954a5f918f0",
      "ref": 14,
      "domain": "Commerce International",
      "title": "Import licence validation blocked on the single-window platform",
@@ -1368,7 +1368,7 @@
      "updatedAt": "2026-11-04T09:00:00.000Z"
     },
     {
-     "id": "a1d10c8c-830f-48df-84dc-2ae437c3a204",
+     "id": "6c802359-88eb-4c50-8c72-c7b88c14d2b7",
      "ref": 15,
      "domain": "Cash Management",
      "title": "Bulk salary file rejected for a formatting error",
@@ -1404,7 +1404,7 @@
    "createdAt": "2026-10-13T09:00:00.000Z"
   },
   {
-   "id": "18fdf1a9-a65c-402c-bdc2-23b89a0fd576",
+   "id": "2dd2e8d5-7282-484b-a9fe-76f012c744d6",
    "asOf": "2026-11-03",
    "title": "Client impact review",
    "presenter": "Product and sales quality manager",
@@ -1416,7 +1416,7 @@
    ],
    "snapshot": [
     {
-     "id": "9d7950e4-f64f-4c54-a302-4921a5f51c36",
+     "id": "accbb15d-aa2e-4638-95fb-f524271668a3",
      "ref": 1,
      "domain": "Cash Management",
      "title": "SWIFT payments posted on the e-banking portal but not executed",
@@ -1446,7 +1446,7 @@
      "updatedAt": "2026-11-14T09:00:00.000Z"
     },
     {
-     "id": "87cef96b-0c43-46f6-82bc-0f8c57c45aa1",
+     "id": "8bd87b60-15c7-47c7-8adb-8d7346fa2206",
      "ref": 2,
      "domain": "Cash Management",
      "title": "Retail accounts migration to the new core banking platform",
@@ -1477,7 +1477,7 @@
      "updatedAt": "2026-11-08T09:00:00.000Z"
     },
     {
-     "id": "c436430d-5b9d-4c32-abe9-25ad576b668f",
+     "id": "ba64f16d-1f86-4ac7-9f65-ab1c95b4f2dc",
      "ref": 3,
      "domain": "Cash Management",
      "title": "Payment certificates: extremely slow issuance for the consular fees project",
@@ -1509,7 +1509,7 @@
      "updatedAt": "2026-11-11T09:00:00.000Z"
     },
     {
-     "id": "572b9086-0357-4944-9ea9-46e1f54ec50f",
+     "id": "ef5723cd-d68e-4a5c-86f5-1705790e3196",
      "ref": 4,
      "domain": "Cash Management",
      "title": "End-of-day pending operations report for relationship managers",
@@ -1540,7 +1540,7 @@
      "updatedAt": "2026-11-09T09:00:00.000Z"
     },
     {
-     "id": "25258bde-fe75-43ae-bbc3-ea1d449fb254",
+     "id": "0d6cfd4c-bd01-4ef9-ac7d-0a1ea8e581d2",
      "ref": 5,
      "domain": "Cash Management",
      "title": "Automatic tax payment certificates for corporate clients",
@@ -1573,7 +1573,7 @@
      "updatedAt": "2026-11-01T09:00:00.000Z"
     },
     {
-     "id": "6c8c4dc6-da48-4c82-a019-88db93dc43e9",
+     "id": "1a8c143d-58d9-4429-b0f5-c58d1ddc9391",
      "ref": 6,
      "domain": "Cash Management",
      "title": "Time deposits: auto-renewal and auto-closure control",
@@ -1606,7 +1606,7 @@
      "updatedAt": "2026-11-12T09:00:00.000Z"
     },
     {
-     "id": "b3cadcd0-d06f-4eee-aa99-b0d004f1a9c8",
+     "id": "2f8c1b54-e76d-4346-92f4-5523d146dc4a",
      "ref": 7,
      "domain": "Cash Management",
      "title": "Time deposits: inaccurate interest computation",
@@ -1638,7 +1638,7 @@
      "updatedAt": "2026-11-13T09:00:00.000Z"
     },
     {
-     "id": "03259b54-9e76-4d8d-b989-193ba9ac0277",
+     "id": "4bc43d29-8108-4005-8bf6-957134ddeb2c",
      "ref": 8,
      "domain": "Cash Management",
      "title": "Time deposits: maturity monitoring dashboard for relationship managers",
@@ -1666,7 +1666,7 @@
      "updatedAt": "2026-10-26T09:00:00.000Z"
     },
     {
-     "id": "9ee77b29-17bd-418e-8244-3897558eed0a",
+     "id": "fa4930de-6fce-4731-8ceb-06cc67a46cca",
      "ref": 9,
      "domain": "Cash Management",
      "title": "Electronic receipts for cash collection",
@@ -1700,7 +1700,7 @@
      "updatedAt": "2026-11-10T09:00:00.000Z"
     },
     {
-     "id": "d1a47453-91e6-48ee-9de8-d581ed882451",
+     "id": "eaf19aed-cb29-4e42-b730-61660bd0648b",
      "ref": 10,
      "domain": "Cash Management",
      "title": "Daily reports on incoming and outgoing flows",
@@ -1729,7 +1729,7 @@
      "updatedAt": "2026-11-07T09:00:00.000Z"
     },
     {
-     "id": "10a59d26-08f8-4180-833f-58b70006591c",
+     "id": "1167df28-a253-419a-9e75-8e89cd8dcb20",
      "ref": 12,
      "domain": "Cash Management",
      "title": "MT940 statements not delivered every morning",
@@ -1761,7 +1761,7 @@
      "updatedAt": "2026-11-15T09:00:00.000Z"
     },
     {
-     "id": "5c175d10-be05-4d45-9be5-5a651160efe0",
+     "id": "2511ee91-dc18-40fb-82e0-96f07807009b",
      "ref": 13,
      "domain": "Cash Management",
      "title": "Certified bank statements downloadable from the e-banking portal",
@@ -1793,7 +1793,7 @@
      "updatedAt": "2026-11-06T09:00:00.000Z"
     },
     {
-     "id": "127b6b3b-118e-4990-9644-5ce84886d6e2",
+     "id": "f9ec77cb-edf1-4c82-90fc-0954a5f918f0",
      "ref": 14,
      "domain": "Commerce International",
      "title": "Import licence validation blocked on the single-window platform",
@@ -1824,7 +1824,7 @@
      "updatedAt": "2026-11-04T09:00:00.000Z"
     },
     {
-     "id": "a1d10c8c-830f-48df-84dc-2ae437c3a204",
+     "id": "6c802359-88eb-4c50-8c72-c7b88c14d2b7",
      "ref": 15,
      "domain": "Cash Management",
      "title": "Bulk salary file rejected for a formatting error",
@@ -1860,7 +1860,406 @@
    "createdAt": "2026-11-03T09:00:00.000Z"
   }
  ],
+ "contracts": [
+  {
+   "id": "ef5a8dd6-e9c9-4764-b2b1-ec6175003236",
+   "ref": 1,
+   "province": "Kinshasa",
+   "client": "Aurelis Télécom",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-08-29"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-09-12"
+    },
+    "compliance": {
+     "state": "Cleared",
+     "date": "2026-09-27"
+    },
+    "legal": {
+     "state": "Cleared",
+     "date": "2026-10-08"
+    }
+   },
+   "status": "Signed",
+   "createdAt": "2026-08-29T09:00:00.000Z",
+   "updatedAt": "2026-08-29T09:00:00.000Z"
+  },
+  {
+   "id": "7eaa4536-1c01-4cd9-b494-4bfca8f73701",
+   "ref": 2,
+   "province": "Kinshasa",
+   "client": "Brasseries Kimya",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-10-03"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-10-15"
+    },
+    "compliance": {
+     "state": "Cleared",
+     "date": "2026-10-28"
+    },
+    "legal": {
+     "state": "In progress",
+     "note": "Dossier transmis, retour attendu sous dix jours."
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-10-03T09:00:00.000Z",
+   "updatedAt": "2026-10-03T09:00:00.000Z"
+  },
+  {
+   "id": "e12f7df4-499c-4765-9016-99fb28db4614",
+   "ref": 3,
+   "province": "Kinshasa",
+   "client": "Transports Mbila",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-10-18"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-10-30"
+    },
+    "compliance": {
+     "state": "In progress",
+     "note": "Visite planifiée avec le Relationship Manager."
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-10-18T09:00:00.000Z",
+   "updatedAt": "2026-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "9b311491-bc4b-4ec7-87ac-afb47d5816d1",
+   "ref": 4,
+   "province": "Haut-Katanga",
+   "client": "Minéra Katala",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-07-20"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-08-09"
+    },
+    "compliance": {
+     "state": "Cleared",
+     "date": "2026-08-25"
+    },
+    "legal": {
+     "state": "Cleared",
+     "date": "2026-09-08"
+    }
+   },
+   "status": "Signed",
+   "createdAt": "2026-07-20T09:00:00.000Z",
+   "updatedAt": "2026-07-20T09:00:00.000Z"
+  },
+  {
+   "id": "7ee705c5-34ee-426c-ae19-578a2bd428bd",
+   "ref": 5,
+   "province": "Haut-Katanga",
+   "client": "Fonderies du Sud",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-09-18"
+    },
+    "risk": {
+     "state": "Rejected",
+     "date": "2026-10-07",
+     "note": "Structure de l'actionnariat non documentée."
+    },
+    "compliance": {
+     "state": "Pending"
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "Rejected",
+   "createdAt": "2026-09-18T09:00:00.000Z",
+   "updatedAt": "2026-09-18T09:00:00.000Z"
+  },
+  {
+   "id": "623e1b14-4521-4ec7-a21a-c99c171df8eb",
+   "ref": 6,
+   "province": "Haut-Katanga",
+   "client": "Cimenterie Lukala",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-11-03"
+    },
+    "risk": {
+     "state": "In progress",
+     "note": "Visite planifiée avec le Relationship Manager."
+    },
+    "compliance": {
+     "state": "Pending"
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-11-03T09:00:00.000Z",
+   "updatedAt": "2026-11-03T09:00:00.000Z"
+  },
+  {
+   "id": "bc0b324c-09b2-4c27-adf5-7e77bcc81434",
+   "ref": 7,
+   "province": "Lualaba",
+   "client": "Cuivres de Kolwa",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-09-08"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-09-26"
+    },
+    "compliance": {
+     "state": "Rejected",
+     "date": "2026-10-11",
+     "note": "Structure de l'actionnariat non documentée."
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "On hold",
+   "createdAt": "2026-09-08T09:00:00.000Z",
+   "updatedAt": "2026-09-08T09:00:00.000Z"
+  },
+  {
+   "id": "3b587007-b689-4e8e-a32c-3ccb7b18848c",
+   "ref": 8,
+   "province": "Lualaba",
+   "client": "Logistique Dilolo",
+   "steps": {
+    "prospection": {
+     "state": "In progress",
+     "note": "Visite planifiée avec le Relationship Manager."
+    },
+    "risk": {
+     "state": "Pending"
+    },
+    "compliance": {
+     "state": "Pending"
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-11-14T09:00:00.000Z",
+   "updatedAt": "2026-11-14T09:00:00.000Z"
+  },
+  {
+   "id": "689dbd24-dc7e-436f-93b2-4da15281a256",
+   "ref": 9,
+   "province": "Nord-Kivu",
+   "client": "Coopérative Virunga Café",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-09-28"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-10-12"
+    },
+    "compliance": {
+     "state": "Cleared",
+     "date": "2026-10-26"
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-09-28T09:00:00.000Z",
+   "updatedAt": "2026-09-28T09:00:00.000Z"
+  },
+  {
+   "id": "ec3f0a5e-4ce7-421e-ba2e-52fa421fb1ed",
+   "ref": 10,
+   "province": "Nord-Kivu",
+   "client": "Agro-Savane SA",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-08-14"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-08-29"
+    },
+    "compliance": {
+     "state": "Cleared",
+     "date": "2026-09-12"
+    },
+    "legal": {
+     "state": "Cleared",
+     "date": "2026-09-26"
+    }
+   },
+   "status": "Signed",
+   "createdAt": "2026-08-14T09:00:00.000Z",
+   "updatedAt": "2026-08-14T09:00:00.000Z"
+  },
+  {
+   "id": "414cff5f-7dca-47d7-a66d-fa17080e3462",
+   "ref": 11,
+   "province": "Kongo Central",
+   "client": "Port Sec de Matadi",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-10-20"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-11-02"
+    },
+    "compliance": {
+     "state": "In progress",
+     "note": "Dossier transmis, retour attendu sous dix jours."
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-10-20T09:00:00.000Z",
+   "updatedAt": "2026-10-20T09:00:00.000Z"
+  },
+  {
+   "id": "edefe6d2-1c57-498d-b83a-78eada158aaa",
+   "ref": 12,
+   "province": "Kongo Central",
+   "client": "Sucrière du Bas-Fleuve",
+   "steps": {
+    "prospection": {
+     "state": "Pending"
+    },
+    "risk": {
+     "state": "Pending"
+    },
+    "compliance": {
+     "state": "Pending"
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-11-14T09:00:00.000Z",
+   "updatedAt": "2026-11-14T09:00:00.000Z"
+  },
+  {
+   "id": "4d359354-6472-4471-af14-8d03b7839016",
+   "ref": 13,
+   "province": "Tshopo",
+   "client": "Scieries de la Lindi",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-10-27"
+    },
+    "risk": {
+     "state": "In progress",
+     "note": "Visite planifiée avec le Relationship Manager."
+    },
+    "compliance": {
+     "state": "Pending"
+    },
+    "legal": {
+     "state": "Pending"
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-10-27T09:00:00.000Z",
+   "updatedAt": "2026-10-27T09:00:00.000Z"
+  },
+  {
+   "id": "2317c57d-da10-41e0-88a0-5524641a44cc",
+   "ref": 14,
+   "province": "Kasaï-Oriental",
+   "client": "Diamants Mbuji",
+   "steps": {
+    "prospection": {
+     "state": "Cleared",
+     "date": "2026-09-14"
+    },
+    "risk": {
+     "state": "Cleared",
+     "date": "2026-10-01"
+    },
+    "compliance": {
+     "state": "Cleared",
+     "date": "2026-10-18"
+    },
+    "legal": {
+     "state": "In progress",
+     "note": "Dossier transmis, retour attendu sous dix jours."
+    }
+   },
+   "status": "In progress",
+   "createdAt": "2026-09-14T09:00:00.000Z",
+   "updatedAt": "2026-09-14T09:00:00.000Z"
+  }
+ ],
  "refs": {
+  "provinces": [
+   "Kinshasa",
+   "Kongo Central",
+   "Kwango",
+   "Kwilu",
+   "Mai-Ndombe",
+   "Équateur",
+   "Mongala",
+   "Nord-Ubangi",
+   "Sud-Ubangi",
+   "Tshuapa",
+   "Tshopo",
+   "Bas-Uele",
+   "Haut-Uele",
+   "Ituri",
+   "Nord-Kivu",
+   "Sud-Kivu",
+   "Maniema",
+   "Haut-Katanga",
+   "Haut-Lomami",
+   "Lualaba",
+   "Tanganyika",
+   "Kasaï",
+   "Kasaï-Central",
+   "Kasaï-Oriental",
+   "Lomami",
+   "Sankuru"
+  ],
+  "contractStatuses": [
+   "In progress",
+   "Signed",
+   "On hold",
+   "Rejected"
+  ],
   "domains": [
    "Cash Management",
    "Commerce International"
@@ -1921,7 +2320,16 @@
    "Brasseries Kimya",
    "Minéra Katala",
    "Agro-Savane SA",
-   "Transports Mbila"
+   "Transports Mbila",
+   "Fonderies du Sud",
+   "Cimenterie Lukala",
+   "Cuivres de Kolwa",
+   "Logistique Dilolo",
+   "Coopérative Virunga Café",
+   "Port Sec de Matadi",
+   "Sucrière du Bas-Fleuve",
+   "Scieries de la Lindi",
+   "Diamants Mbuji"
   ],
   "segments": [
    "Corporate",

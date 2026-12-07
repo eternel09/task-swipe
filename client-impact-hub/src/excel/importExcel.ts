@@ -128,7 +128,7 @@ export interface PreviewOptions {
 export function buildPreview(wb: XLSX.WorkBook, opts: PreviewOptions): ImportPreview {
   const existingItems = opts.mode === "merge" ? opts.existing.items : [];
   const refs = opts.existing.refs;
-  const newRefs: Record<RefListKey, string[]> = { domains: [], products: [], teams: [], clients: [], segments: [], regions: [] };
+  const newRefs: Record<RefListKey, string[]> = { provinces: [], contractStatuses: [], domains: [], products: [], teams: [], clients: [], segments: [], regions: [] };
   const rows: ImportRow[] = [];
   const warnings: string[] = [];
   let ignoredLines = 0;
@@ -306,6 +306,8 @@ export function buildPreview(wb: XLSX.WorkBook, opts: PreviewOptions): ImportPre
   // Only keep new referential values that an imported row actually uses.
   const kept = rows.filter((r) => !r.skipReason).map((r) => r.item);
   const used: Record<RefListKey, Set<string>> = {
+    provinces: new Set(),
+    contractStatuses: new Set(),
     domains: new Set(kept.map((i) => i.domain)),
     products: new Set(kept.flatMap((i) => (i.product ? [i.product] : []))),
     teams: new Set(kept.flatMap((i) => i.involvedTeams)),

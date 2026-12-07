@@ -51,6 +51,14 @@ class HubController extends Controller
         return $this->done();
     }
 
+    public function putContracts(Request $request): JsonResponse
+    {
+        $data = $this->check($request, ['contracts' => ['present', 'array']] + Rules::contract('contracts.*'));
+        $this->store->upsert('contracts', $data['contracts']);
+
+        return $this->done();
+    }
+
     public function deleteMany(Request $request, string $kind): JsonResponse
     {
         $data = $this->check($request, ['ids' => ['present', 'array', 'max:5000'], 'ids.*' => ['string', 'max:64']]);
@@ -118,6 +126,7 @@ class HubController extends Controller
             $data[$kind] = array_values(array_filter($data[$kind], fn ($r) => isset($ids[$r['itemId']])));
         }
         $data['views'] ??= [];
+        $data['contracts'] ??= [];
     }
 
     private function done(): JsonResponse

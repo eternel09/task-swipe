@@ -84,7 +84,7 @@ describe.each(repos)("repository contract (%s)", (_name, make) => {
     expect(await addRefValue(repo, "products", "E-receipts")).toBe("E-receipts");
     expect(await addRefValue(repo, "products", "é-RECEIPTS")).toBe("E-receipts");
     const a = await createItem(repo, { title: "A", domain: "Cash Management", type: "Problem", leadTeam: "IT", product: "E-receipts" });
-    await expect(removeRefValue(repo, "products", "E-receipts")).rejects.toThrow(/used by 1 item/);
+    await expect(removeRefValue(repo, "products", "E-receipts")).rejects.toThrow(/used by 1 record/);
     await renameRefValue(repo, "products", "E-receipts", "Electronic receipts");
     await renameRefValue(repo, "teams", "IT", "Technology");
     const d = await repo.loadAll();

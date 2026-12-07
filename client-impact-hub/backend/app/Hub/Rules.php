@@ -83,6 +83,29 @@ final class Rules
         ];
     }
 
+    public static function contract(string $p): array
+    {
+        $rules = [
+            "$p.id" => ['required', 'string', 'max:64'],
+            "$p.ref" => ['required', 'integer', 'min:1'],
+            "$p.province" => ['present', 'nullable', 'string', 'max:255'],
+            "$p.client" => ['required', 'string', 'max:255'],
+            "$p.status" => ['present', 'nullable', 'string', 'max:255'],
+            "$p.steps" => ['required', 'array'],
+            "$p.notes" => ['nullable', 'string', 'max:20000'],
+            "$p.createdAt" => ['required', ...self::ISO],
+            "$p.updatedAt" => ['required', ...self::ISO],
+        ];
+        foreach (['prospection', 'risk', 'compliance', 'legal'] as $step) {
+            $rules["$p.steps.$step"] = ['required', 'array'];
+            $rules["$p.steps.$step.state"] = ['required', Rule::in(['Pending', 'In progress', 'Cleared', 'Rejected'])];
+            $rules["$p.steps.$step.date"] = ['nullable', ...self::ISO];
+            $rules["$p.steps.$step.note"] = ['nullable', 'string', 'max:5000'];
+        }
+
+        return $rules;
+    }
+
     public static function review(string $p): array
     {
         $at = $p === '' ? '' : "$p.";
@@ -118,6 +141,11 @@ final class Rules
             $rules["{$at}$list"] = ['present', 'array'];
             $rules["{$at}$list.*"] = ['string', 'max:255'];
         }
+        // Lists added with the contracts module: absent from older backups.
+        foreach (['provinces', 'contractStatuses'] as $list) {
+            $rules["{$at}$list"] = ['sometimes', 'array'];
+            $rules["{$at}$list.*"] = ['string', 'max:255'];
+        }
 
         return $rules;
     }
@@ -139,7 +167,7 @@ final class Rules
 
     public static function dataSet(): array
     {
-        return ['items' => ['present', 'array'], 'journal' => ['present', 'array'], 'actions' => ['present', 'array'], 'reviews' => ['present', 'array'], 'views' => ['nullable', 'array'], 'refs' => ['required', 'array'], 'settings' => ['required', 'array']]
-            + self::item('items.*') + self::journal('journal.*') + self::action('actions.*') + self::review('reviews.*') + self::view('views.*') + self::refs('refs') + self::settings('settings');
+        return ['items' => ['present', 'array'], 'journal' => ['present', 'array'], 'actions' => ['present', 'array'], 'reviews' => ['present', 'array'], 'contracts' => ['sometimes', 'array'], 'views' => ['nullable', 'array'], 'refs' => ['required', 'array'], 'settings' => ['required', 'array']]
+            + self::item('items.*') + self::journal('journal.*') + self::action('actions.*') + self::review('reviews.*') + self::contract('contracts.*') + self::view('views.*') + self::refs('refs') + self::settings('settings');
     }
 }

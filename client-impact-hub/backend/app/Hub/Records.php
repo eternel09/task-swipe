@@ -42,6 +42,12 @@ final class Records
             'json' => ['management_actions', 'snapshot'],
             'text' => ['title'],
         ],
+        'contracts' => [
+            'table' => 'contracts',
+            'fields' => ['id' => 'id', 'ref' => 'ref', 'province' => 'province', 'client' => 'client', 'status' => 'status', 'steps' => 'steps', 'notes' => 'notes', 'createdAt' => 'created_at', 'updatedAt' => 'updated_at'],
+            'json' => ['steps'],
+            'text' => ['province', 'status'],
+        ],
         'views' => [
             'table' => 'saved_views',
             'fields' => ['id' => 'id', 'name' => 'name', 'mode' => 'mode', 'filters' => 'filters'],

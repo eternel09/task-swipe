@@ -1,4 +1,4 @@
-import type { Action, DataSet, Item, JournalEntry, RefLists, Review, SavedView, Settings } from "../domain/types";
+import type { Action, Contract, DataSet, Item, JournalEntry, RefLists, Review, SavedView, Settings } from "../domain/types";
 
 /**
  * Data access contract. The UI and the business operations only know this interface,
@@ -16,6 +16,9 @@ export interface Repository {
   addJournal(entries: JournalEntry[]): Promise<void>;
   putActions(actions: Action[]): Promise<void>;
   deleteActions(ids: string[]): Promise<void>;
+
+  putContracts(contracts: Contract[]): Promise<void>;
+  deleteContracts(ids: string[]): Promise<void>;
 
   putReview(review: Review): Promise<void>;
   deleteReview(id: string): Promise<void>;

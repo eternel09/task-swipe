@@ -7,7 +7,7 @@ import { go } from "../state/router";
 import { useHub } from "../state/store";
 import { AttentionPill, Field, Modal, Pill, PriorityPill } from "../ui/kit";
 
-const REF_LABEL: Record<RefListKey, string> = { domains: "domains", products: "products", teams: "teams", clients: "clients", segments: "segments", regions: "regions" };
+const REF_LABEL: Record<RefListKey, string> = { provinces: "provinces", contractStatuses: "contract statuses", domains: "domains", products: "products", teams: "teams", clients: "clients", segments: "segments", regions: "regions" };
 
 export function ImportPreview({ wb, sheets, fileName, onClose }: { wb: WorkBook; sheets: SheetInfo[]; fileName: string; onClose: () => void }) {
   const hub = useHub();

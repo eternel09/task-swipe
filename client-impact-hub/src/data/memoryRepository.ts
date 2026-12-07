@@ -38,6 +38,12 @@ export class MemoryRepository implements Repository {
   async deleteActions(ids: string[]) {
     this.d.actions = this.d.actions.filter((a) => !ids.includes(a.id));
   }
+  async putContracts(contracts: DataSet["contracts"]) {
+    this.upsert(this.d.contracts, contracts);
+  }
+  async deleteContracts(ids: string[]) {
+    this.d.contracts = this.d.contracts.filter((c) => !ids.includes(c.id));
+  }
   async putReview(review: DataSet["reviews"][number]) {
     this.upsert(this.d.reviews, [review]);
   }
