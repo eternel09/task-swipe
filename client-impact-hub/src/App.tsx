@@ -28,7 +28,7 @@ export function App() {
   const open = hub.items.filter(isOpen);
   const withAlerts = open.filter((i) => (hub.alerts.get(i.id) ?? []).length).length;
   const lateActions = hub.data.actions.filter((a) => a.status === "Open" && a.dueDate && a.dueDate < hub.today).length;
-  const customerCount = new Set([...hub.data.refs.clients, ...hub.data.contracts.map((c) => c.client), ...hub.data.items.flatMap((i) => i.clients)].filter(Boolean).map((n) => n.toLowerCase())).size;
+  const customerCount = hub.data.customers.length;
   const tab = route.name === "new" || route.name === "edit" ? "portfolio" : route.name;
   const link = (name: string, href: string, icon: React.ReactNode, label: string, extra?: React.ReactNode) => (
     <a href={href} className={tab === name ? "on" : ""} aria-current={tab === name ? "page" : undefined} title={label}>{icon}<span className="nl">{label}</span>{extra}</a>

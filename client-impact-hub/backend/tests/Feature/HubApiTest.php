@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class HubApiTest extends TestCase
@@ -57,7 +58,7 @@ class HubApiTest extends TestCase
         $loaded = $this->getJson('/api/data')->assertOk()->json();
 
         $byId = fn (array $rows) => collect($rows)->sortBy('id')->values()->all();
-        foreach (['items', 'journal', 'actions', 'reviews', 'contracts'] as $kind) {
+        foreach (['items', 'journal', 'actions', 'reviews', 'customers', 'contracts'] as $kind) {
             $this->assertEquals($byId($demo[$kind]), $byId($loaded[$kind]), "$kind differ after a round trip");
         }
         $this->assertEquals($demo['refs'], $loaded['refs']);
@@ -144,11 +145,12 @@ class HubApiTest extends TestCase
         $this->assertStringContainsString('"filters":{}', $this->getJson('/api/data')->getContent());
     }
 
-    public function test_contracts_are_stored_updated_validated_and_deleted(): void
+    public function test_contracts_point_to_customer_records(): void
     {
         $demo = $this->demo();
         $this->actingAs($this->user());
         $this->putJson('/api/data', $demo)->assertOk();
+        $this->assertDatabaseCount('customers', count($demo['customers']));
         $this->assertDatabaseCount('contracts', count($demo['contracts']));
 
         $contract = $demo['contracts'][1];
@@ -157,30 +159,65 @@ class HubApiTest extends TestCase
         $this->postJson('/api/contracts', ['contracts' => [$contract]])->assertOk();
         $loaded = collect($this->getJson('/api/data')->json('contracts'))->firstWhere('id', $contract['id']);
         $this->assertSame('Signed', $loaded['status']);
+        $this->assertSame($contract['customerId'], $loaded['customerId']);
         $this->assertEquals(['state' => 'Cleared', 'date' => '2026-12-05', 'note' => 'Avis favorable.'], $loaded['steps']['legal']);
-        $this->assertDatabaseCount('contracts', count($demo['contracts']));
+        // A contract carries no customer data: name and province live on the record only.
+        $this->assertArrayNotHasKey('client', $loaded);
+        $this->assertArrayNotHasKey('province', $loaded);
 
         $bad = $contract;
         $bad['steps']['risk']['state'] = 'Maybe';
         $this->postJson('/api/contracts', ['contracts' => [$bad]])->assertStatus(422);
-        unset($bad['steps']['risk']);
-        $this->postJson('/api/contracts', ['contracts' => [$bad]])->assertStatus(422);
+        $orphan = ['id' => 'c-new', 'ref' => 999, 'customerId' => 'no-such-customer'] + $contract;
+        $this->postJson('/api/contracts', ['contracts' => [$orphan]])->assertStatus(422)->assertJsonPath('error', fn ($e) => str_contains($e, 'Create the customer in Customers first'));
 
+        // Changing the record changes what every contract of that customer shows.
+        $customer = collect($demo['customers'])->firstWhere('id', $contract['customerId']);
+        $customer['province'] = 'Ituri';
+        $this->postJson('/api/customers', ['customers' => [$customer]])->assertOk();
+        $this->assertDatabaseHas('customers', ['id' => $customer['id'], 'province' => 'Ituri']);
+
+        // A customer with contracts cannot be deleted; without contracts it can.
+        $this->postJson('/api/customers/delete', ['ids' => [$customer['id']]])->assertStatus(409);
         $this->postJson('/api/contracts/delete', ['ids' => [$contract['id']]])->assertOk();
-        $this->assertDatabaseMissing('contracts', ['id' => $contract['id']]);
-        $this->assertDatabaseCount('items', count($demo['items']));
+        $this->postJson('/api/customers/delete', ['ids' => [$customer['id']]])->assertOk();
+        $this->assertDatabaseMissing('customers', ['id' => $customer['id']]);
+        $this->postJson('/api/customers', ['customers' => [['id' => 'x', 'name' => '', 'province' => 'Kinshasa', 'createdAt' => '2026-12-08', 'updatedAt' => '2026-12-08']]])->assertStatus(422);
     }
 
-    public function test_a_data_set_from_before_the_contracts_module_is_still_accepted(): void
+    public function test_a_data_set_from_before_the_onboarding_modules_is_still_accepted(): void
     {
         $demo = $this->demo();
-        unset($demo['contracts'], $demo['refs']['provinces'], $demo['refs']['contractStatuses']);
+        unset($demo['contracts'], $demo['customers'], $demo['refs']['provinces'], $demo['refs']['contractStatuses']);
         $this->actingAs($this->user());
         $this->putJson('/api/data', $demo)->assertOk();
         $loaded = $this->getJson('/api/data')->json();
         $this->assertSame([], $loaded['contracts']);
+        $this->assertSame([], $loaded['customers']);
         $this->assertContains('Kinshasa', $loaded['refs']['provinces']);
         $this->assertContains('Signed', $loaded['refs']['contractStatuses']);
+    }
+
+    public function test_existing_contracts_are_given_customer_records_by_the_migration(): void
+    {
+        // Rebuild the situation before the migration: contracts carrying the client name and province themselves.
+        $migration = require database_path('migrations/2026_12_08_000000_create_customers_table.php');
+        $migration->down();
+        $steps = json_encode(['prospection' => ['state' => 'Cleared'], 'risk' => ['state' => 'Pending'], 'compliance' => ['state' => 'Pending'], 'legal' => ['state' => 'Pending']]);
+        foreach ([[1, 'STATION GOMBE', 'Kinshasa'], [2, 'ETS EXEMPLE', 'Lubumbashi'], [3, 'station gombe', 'Kinshasa']] as [$ref, $client, $province]) {
+            DB::table('contracts')->insert(['id' => "old-$ref", 'ref' => $ref, 'client' => $client, 'province' => $province, 'status' => 'CONTRAT VALIDE', 'steps' => $steps, 'created_at' => '2026-12-07T09:00:00.000Z', 'updated_at' => '2026-12-07T09:00:00.000Z']);
+        }
+        $migration->up();
+
+        $this->assertDatabaseCount('customers', 2);
+        $this->assertDatabaseHas('customers', ['name' => 'STATION GOMBE', 'province' => 'Kinshasa']);
+        $this->assertDatabaseHas('customers', ['name' => 'ETS EXEMPLE', 'province' => 'Lubumbashi']);
+        $gombe = DB::table('customers')->where('name', 'STATION GOMBE')->value('id');
+        $this->assertSame([$gombe, $gombe], DB::table('contracts')->whereIn('id', ['old-1', 'old-3'])->orderBy('ref')->pluck('customer_id')->all());
+        $this->actingAs($this->user());
+        $loaded = $this->getJson('/api/data')->json();
+        $this->assertCount(3, $loaded['contracts']);
+        $this->assertSame($gombe, collect($loaded['contracts'])->firstWhere('id', 'old-1')['customerId']);
     }
 
     public function test_the_front_end_is_served_with_security_headers(): void

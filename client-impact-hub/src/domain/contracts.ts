@@ -1,6 +1,6 @@
 // Client contracts: four validation steps, then a contract status.
 import type { Repository } from "../data/repository";
-import { CONTRACT_STEPS, type Contract, type ContractStep, type ContractStepKey, type StepState } from "./types";
+import { CONTRACT_STEPS, type Contract, type ContractStep, type ContractStepKey, type ContractView, type Customer, type StepState } from "./types";
 import { addDays, cleanText, isoDay, normKey, nowIso, uid } from "./util";
 
 export const emptySteps = (): Record<ContractStepKey, ContractStep> => ({
@@ -39,7 +39,8 @@ export interface ContractStats {
   byStatus: { status: string; count: number }[];
 }
 
-export function contractStats(contracts: Contract[]): ContractStats {
+/** Statistics need the customer's province, so they work on resolved contracts (see resolveContracts). */
+export function contractStats(contracts: ContractView[]): ContractStats {
   const byStep = CONTRACT_STEPS.map((s) => {
     const counts: Record<StepState, number> = { Pending: 0, "In progress": 0, Cleared: 0, Rejected: 0 };
     for (const c of contracts) counts[c.steps[s.key].state]++;
@@ -77,7 +78,7 @@ export function normalizeContract(c: Contract): Contract {
     if (s.date) steps[key].date = s.date;
     if (s.note && cleanText(s.note)) steps[key].note = cleanText(s.note);
   }
-  const out: Contract = { ...c, province: cleanText(c.province), client: cleanText(c.client), status: cleanText(c.status), steps };
+  const out: Contract = { id: c.id, ref: c.ref, customerId: c.customerId, steps, status: cleanText(c.status), notes: c.notes, createdAt: c.createdAt, updatedAt: c.updatedAt };
   if (out.notes && cleanText(out.notes)) out.notes = cleanText(out.notes);
   else delete out.notes;
   return out;
@@ -86,8 +87,9 @@ export function normalizeContract(c: Contract): Contract {
 export const nextContractRef = (contracts: Pick<Contract, "ref">[]) => contracts.reduce((m, c) => Math.max(m, c.ref), 0) + 1;
 
 export async function saveContract(repo: Repository, draft: Omit<Contract, "id" | "ref" | "createdAt" | "updatedAt"> & { id?: string }): Promise<Contract> {
-  const { contracts } = await repo.loadAll();
+  const { contracts, customers } = await repo.loadAll();
   const existing = draft.id ? contracts.find((c) => c.id === draft.id) : undefined;
+  if (!customers.some((k) => k.id === draft.customerId)) throw new Error("Choose the customer of the contract. Customers are created in Customers.");
   const now = nowIso();
   const contract = normalizeContract({
     ...draft,
@@ -96,7 +98,6 @@ export async function saveContract(repo: Repository, draft: Omit<Contract, "id" 
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   });
-  if (!contract.client) throw new Error("Choose the client of the contract.");
   await repo.putContracts([contract]);
   return contract;
 }
@@ -163,9 +164,13 @@ const DEMO_NOTES: Partial<Record<StepState, string[]>> = {
   "In progress": ["Dossier transmis, retour attendu sous dix jours.", "Visite planifiée avec le Relationship Manager."],
 };
 
-export function demoContracts(today = isoDay()): Contract[] {
+const DEMO_RM = ["Samuel Nkosi", "Clarisse Mbuyi", "Odile Tshimanga"];
+
+/** Demo customers (the records) and their contracts (which only point to them). */
+export function demoOnboarding(today = isoDay()): { customers: Customer[]; contracts: Contract[] } {
   let n = 0;
-  return DEMO.map(([province, client, states, status, days], i) => {
+  const customers: Customer[] = [];
+  const contracts = DEMO.map(([province, client, states, status, days], i) => {
     const steps = emptySteps();
     CONTRACT_STEPS.forEach(({ key }, k) => {
       steps[key] = { state: states[k] };
@@ -174,6 +179,13 @@ export function demoContracts(today = isoDay()): Contract[] {
       if (notes) steps[key].note = notes[n++ % notes.length];
     });
     const at = `${addDays(today, Math.min(...days.filter((d): d is number => d !== null), -3))}T09:00:00.000Z`;
-    return { id: uid(), ref: i + 1, province, client, steps, status, createdAt: at, updatedAt: at };
+    const customer: Customer = { id: uid(), name: client, province, segment: i % 3 === 0 ? "Corporate" : i % 3 === 1 ? "SME" : "PSI", relationshipManager: DEMO_RM[i % DEMO_RM.length], createdAt: at, updatedAt: at };
+    customers.push(customer);
+    return { id: uid(), ref: i + 1, customerId: customer.id, steps, status, createdAt: at, updatedAt: at };
   });
+  // Two customers whose onboarding has not started: a record, no contract yet.
+  const at = `${addDays(today, -2)}T09:00:00.000Z`;
+  customers.push({ id: uid(), name: "Transit Kasumbalesa", province: "Haut-Katanga", segment: "SME", relationshipManager: DEMO_RM[0], createdAt: at, updatedAt: at });
+  customers.push({ id: uid(), name: "Pharma Bandal", province: "Kinshasa", segment: "Corporate", relationshipManager: DEMO_RM[1], createdAt: at, updatedAt: at });
+  return { customers, contracts };
 }

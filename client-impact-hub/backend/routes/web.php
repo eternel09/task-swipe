@@ -25,6 +25,8 @@ Route::prefix('api')->group(function () {
         Route::post('items', [HubController::class, 'putItems']);
         Route::post('journal', [HubController::class, 'putJournal']);
         Route::post('actions', [HubController::class, 'putActions']);
+        Route::post('customers', [HubController::class, 'putCustomers']);
+        Route::post('customers/delete', [HubController::class, 'deleteCustomers']);
         Route::post('contracts', [HubController::class, 'putContracts']);
         Route::post('{kind}/delete', [HubController::class, 'deleteMany'])->whereIn('kind', ['items', 'actions', 'contracts']);
         Route::put('reviews/{id}', [HubController::class, 'putReview']);

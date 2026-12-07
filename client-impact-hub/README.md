@@ -44,16 +44,21 @@ Dans *Settings → Export, backup and restore* :
 - **Restore from JSON** : remplace tout le contenu par une sauvegarde, après confirmation. Un fichier invalide est refusé sans rien modifier.
 - **Export to Excel** : un classeur avec les feuilles `EXECUTIVE TRACKER` (ré-importable), `Journal`, `Actions`, `Reviews`.
 
-## Contrats clients
+## Clients et contrats
 
-L'écran *Contracts* suit chaque contrat à travers quatre étapes de validation (visite de prospection, évaluation de risque, avis conformité, avis juridique), puis son statut. Il affiche le pipeline par étape, la répartition par province et la liste filtrable.
+**Le client est la source.** Sa fiche se crée dans l'écran *Customers* (nom, province, segment, Relationship Manager, notes). Un contrat ne contient aucune donnée client : il pointe vers une fiche et en lit le nom et la province. Modifier la fiche met donc à jour tout ce qui s'y rattache.
 
-L'import Excel (bouton *Import Excel*, ou fichier déposé sur la page) attend une ligne d'en-têtes `N°`, `PROVINCE`, `CLIENT`, `VISITE DE PROSPECTION`, `EVALUATION DE RISQUE`, `AVIS CONFORMITE`, `AVIS JURIDIQUE`, `STATUS`.
+- **Customers** : création et modification des fiches, import Excel (colonnes `CLIENT` et `PROVINCE` ; la feuille des contrats peut servir telle quelle). Un import ne modifie jamais une fiche existante. Une fiche qui a des contrats ne peut pas être supprimée.
+- **Contracts** : chaque contrat suit quatre étapes de validation (visite de prospection, évaluation de risque, avis conformité, avis juridique), puis un statut. L'écran affiche le pipeline par étape, la répartition par province et la liste filtrable.
 
+Import Excel des contrats (bouton *Import Excel*, ou fichier déposé sur la page), avec les en-têtes `N°`, `PROVINCE`, `CLIENT`, `VISITE DE PROSPECTION`, `EVALUATION DE RISQUE`, `AVIS CONFORMITE`, `AVIS JURIDIQUE`, `STATUS` :
+
+- **Le client doit déjà avoir une fiche.** Une ligne dont le client est inconnu est ignorée, et l'aperçu indique de créer la fiche dans *Customers* d'abord. Ordre à suivre avec un nouveau fichier : l'importer dans *Customers*, puis dans *Contracts*.
+- **La province vient de la fiche.** Si la feuille en indique une autre, l'aperçu le signale et la fiche fait foi.
 - **Colonnes d'étape** : « OK » (ou une date, « favorable », « fait ») donne *Cleared* ; une cellule vide donne *Pending* ; « en cours » donne *In progress* ; « défavorable » donne *Rejected*. Tout autre texte est conservé en note et l'étape est marquée « à vérifier ».
-- **Colonne STATUS** : le texte est repris tel quel comme statut du contrat. Les valeurs inconnues sont ajoutées à la liste des statuts.
+- **Colonne STATUS** : le texte est repris tel quel comme statut du contrat.
 
-L'export réécrit la feuille dans le même format (« OK » dans les étapes, statut tel quel).
+L'export réécrit la feuille dans le même format, client et province lus dans les fiches.
 
 Provinces et statuts de contrat sont des listes modifiables dans *Settings → Referentials*.
 

@@ -3,13 +3,13 @@ import type { WorkBook } from "xlsx";
 import { Download, FileSignature, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { CountUp } from "../charts/charts";
 import { clearedCount, contractStats, emptySteps, isBlocked, isFullyCleared, saveContract, stepList, whereLabel } from "../domain/contracts";
-import { addRefValue } from "../domain/ops";
-import { CONTRACT_STEPS, STEP_STATES, type Contract, type ContractStep, type ContractStepKey, type StepState } from "../domain/types";
+import { resolveContracts } from "../domain/customers";
+import { CONTRACT_STEPS, STEP_STATES, type Contract, type ContractStep, type ContractStepKey, type ContractView, type StepState } from "../domain/types";
 import { fmtDate, isoDay, normKey, plural } from "../domain/util";
 import { buildContractPreview, commitContractImport, contractWorkbookBytes, hasContractSheet, stepSummary } from "../excel/contracts";
 import { readWorkbook } from "../excel/importExcel";
 import { useHub } from "../state/store";
-import { RefSelect } from "../ui/pickers";
+import { go } from "../state/router";
 import { downloadFile, EmptyState, Field, ICON, Modal, Pill, reducedMotion, Select, TONE, type Tone } from "../ui/kit";
 
 /** Cleared reads as settled (teal), in progress asks for attention (gold), rejected is red, pending stays neutral. */
@@ -61,26 +61,27 @@ function Pipeline({ stats, play }: { stats: ReturnType<typeof contractStats>; pl
   );
 }
 
-interface Draft { id?: string; province: string; client: string; status: string; steps: Record<ContractStepKey, ContractStep>; notes: string }
+interface Draft { id?: string; customerId: string; status: string; steps: Record<ContractStepKey, ContractStep>; notes: string }
 
-function ContractEditor({ contract, onClose }: { contract: Contract | null; onClose: () => void }) {
+function ContractEditor({ contract, onClose }: { contract: ContractView | null; onClose: () => void }) {
   const hub = useHub();
-  const { refs } = hub.data;
+  const { refs, customers } = hub.data;
   const [d, setD] = useState<Draft>(() => contract
-    ? { id: contract.id, province: contract.province, client: contract.client, status: contract.status, steps: structuredClone(contract.steps), notes: contract.notes ?? "" }
-    : { province: "", client: "", status: refs.contractStatuses[0] ?? "", steps: emptySteps(), notes: "" });
+    ? { id: contract.id, customerId: contract.customerId, status: contract.status, steps: structuredClone(contract.steps), notes: contract.notes ?? "" }
+    : { customerId: "", status: refs.contractStatuses[0] ?? "", steps: emptySteps(), notes: "" });
+  const customer = customers.find((c) => c.id === d.customerId);
   const [tried, setTried] = useState(false);
   const setStep = (key: ContractStepKey, patch: Partial<ContractStep>) => setD((x) => ({ ...x, steps: { ...x.steps, [key]: { ...x.steps[key], ...patch } } }));
-  const errors = { client: !d.client ? "Choose the client." : "", province: !d.province ? "Choose the province." : "" };
+  const errors = { client: !d.customerId ? "Choose the customer." : "" };
   const save = async () => {
     setTried(true);
-    if (errors.client || errors.province) return;
+    if (errors.client) return;
     const saved = await hub.run((r) => saveContract(r, { ...d, notes: d.notes || undefined }), contract ? "Contract saved" : "Contract created");
     if (saved) onClose();
   };
   const remove = async () => {
     if (!contract) return;
-    if (!(await hub.confirm({ title: `Delete contract ${contract.ref}?`, body: `The contract with ${contract.client} is removed. This cannot be undone, except by restoring a backup.`, action: "Delete contract" }))) return;
+    if (!(await hub.confirm({ title: `Delete contract ${contract.ref}?`, body: `The contract with ${contract.client} is removed. The customer record is kept. This cannot be undone, except by restoring a backup.`, action: "Delete contract" }))) return;
     await hub.run((r) => r.deleteContracts([contract.id]), "Contract deleted");
     onClose();
   };
@@ -91,16 +92,20 @@ function ContractEditor({ contract, onClose }: { contract: Contract | null; onCl
       <button className="btn primary" onClick={save}>{contract ? "Save changes" : "Create contract"}</button>
     </>}>
       <div className="grid grid-cols-3 gap-x-4 gap-y-3.5 max-[640px]:grid-cols-1">
-        <div>
-          <span className="lbl">Client</span>
-          <RefSelect label="Client" value={d.client} onChange={(v) => setD({ ...d, client: v })} options={refs.clients} placeholder="Choose" bad={tried && !!errors.client} onAdd={(v) => hub.run((r) => addRefValue(r, "clients", v))} />
-          {tried && errors.client && <span className="mt-1 block text-[12.5px] text-crit">{errors.client}</span>}
-        </div>
-        <Field label="Province" error={tried ? errors.province : undefined}>
-          <Select value={d.province} onChange={(v) => setD({ ...d, province: v })} options={refs.provinces} placeholder="Choose" bad={tried && !!errors.province} />
+        <Field label="Customer" error={tried ? errors.client || undefined : undefined} hint={customers.length ? undefined : "No customer yet."}>
+          <Select value={d.customerId} onChange={(v) => setD({ ...d, customerId: v })} options={[...customers].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ value: c.id, label: c.name }))} placeholder="Choose" bad={tried && !!errors.client} />
         </Field>
+        <div>
+          <span className="lbl">Province, from the customer record</span>
+          <div className="inp bg-surface-2 text-ink-2" aria-live="polite">{customer ? customer.province || "Not set on the record" : "Choose a customer"}</div>
+        </div>
         <Field label="Contract status"><Select value={d.status} onChange={(v) => setD({ ...d, status: v })} options={refs.contractStatuses} placeholder="Not set" /></Field>
       </div>
+
+      <p className="mt-2 text-[12.5px] text-ink-3">
+        Customer data is read from the customer record. To add a customer or change a province, go to{" "}
+        <button type="button" className="border-0 bg-transparent p-0 text-brand underline underline-offset-2" onClick={() => { onClose(); go("customers"); }}>Customers</button>.
+      </p>
 
       <h3 className="h4 !mb-2 mt-6">Validation steps</h3>
       <div className="flex flex-col gap-2.5">
@@ -129,6 +134,7 @@ function ContractImport({ wb, fileName, onClose }: { wb: WorkBook; fileName: str
   const preview = useMemo(() => buildContractPreview(wb, { mode, existing: hub.data }), [wb, mode, hub.data]);
   const ok = preview.rows.filter((r) => !r.skipReason);
   const skipped = preview.rows.length - ok.length;
+  const unknown = [...new Set(preview.rows.filter((r) => r.unknownCustomer).map((r) => r.clientText))];
   const toCheck = ok.filter((r) => r.toCheck.length).length;
   const confirm = async () => {
     if (mode === "replace" && hub.data.contracts.length && !(await hub.confirm({ title: `Replace the ${plural(hub.data.contracts.length, "current contract")}?`, body: "Current contracts are deleted and replaced by the file. Items, reviews and settings are not touched.", action: "Replace contracts" }))) return;
@@ -149,12 +155,14 @@ function ContractImport({ wb, fileName, onClose }: { wb: WorkBook; fileName: str
           <button aria-pressed={mode === "replace"} onClick={() => setMode("replace")}>Replace</button>
         </div>
         <span className="text-[13px] text-ink-3">{mode === "merge" ? "Adds new contracts. Lines already in the hub (same N° and client) are skipped." : "Deletes the current contracts, then imports the file."}</span>
-        <span className="ml-auto flex flex-wrap gap-1.5">
-          {(["provinces", "contractStatuses", "clients"] as const).filter((k) => preview.newRefs[k].length).map((k) => (
-            <Pill key={k} tone="brand" plain title={preview.newRefs[k].join(", ")}>{preview.newRefs[k].length} new {k === "contractStatuses" ? "statuses" : k}</Pill>
-          ))}
-        </span>
+        {preview.newStatuses.length > 0 && <span className="ml-auto"><Pill tone="brand" plain title={preview.newStatuses.join(", ")}>{preview.newStatuses.length} new statuses</Pill></span>}
       </div>
+      {unknown.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl bg-brand-soft px-4 py-3 text-[14px]">
+          <span className="min-w-0 flex-1"><b className="font-medium">{plural(unknown.length, "customer")} of this file {unknown.length === 1 ? "has" : "have"} no record yet</b>, so {unknown.length === 1 ? "its contract is" : "their contracts are"} skipped: {unknown.slice(0, 6).join(", ")}{unknown.length > 6 ? `, and ${unknown.length - 6} more` : ""}. Contracts read their customer from Customers. Create the records there (this same file can be imported in Customers), then import the contracts again.</span>
+          <button className="btn sm" onClick={() => { onClose(); go("customers"); }}>Go to Customers</button>
+        </div>
+      )}
       <p className="mb-3 text-[13px] text-ink-2">A date in a step cell means cleared on that date. Words such as favorable, OK, en cours or défavorable set the state. Any other wording is kept as a note and the step is marked in progress, to check.</p>
       <div className="overflow-x-auto">
         <table className="pri">
@@ -163,8 +171,8 @@ function ContractImport({ wb, fileName, onClose }: { wb: WorkBook; fileName: str
             {preview.rows.map((r, n) => (
               <tr key={n} className={r.skipReason ? "opacity-60" : ""}>
                 <td className="num text-ink-3">{r.contract.ref}<span className="block text-[11.5px]">line {r.line}</span></td>
-                <td className="t"><b>{r.contract.client}</b>{r.skipReason && <span className="mt-0.5 block font-medium !text-crit">Skipped: {r.skipReason}</span>}</td>
-                <td>{r.contract.province || <span className="warn">Not set</span>}</td>
+                <td className="t"><b>{r.customer?.name ?? r.clientText}</b>{r.skipReason && <span className="mt-0.5 block font-medium !text-crit">Skipped: {r.skipReason}</span>}</td>
+                <td>{r.customer ? r.customer.province || <span className="warn">Not set</span> : <span className="text-ink-3">No record</span>}</td>
                 {stepList(r.contract).map((s) => (
                   <td key={s.key} className="text-[13px]">
                     <Pill tone={STEP_TONE[s.step.state]}>{s.step.state}</Pill>
@@ -188,12 +196,13 @@ function ContractImport({ wb, fileName, onClose }: { wb: WorkBook; fileName: str
 
 export function Contracts() {
   const hub = useHub();
-  const { contracts, refs } = hub.data;
+  const { refs, customers } = hub.data;
+  const contracts = useMemo(() => resolveContracts(hub.data.contracts, customers), [hub.data.contracts, customers]);
   const [q, setQ] = useState("");
   const [province, setProvince] = useState("");
   const [status, setStatus] = useState("");
   const [where, setWhere] = useState("");
-  const [editing, setEditing] = useState<Contract | "new" | null>(null);
+  const [editing, setEditing] = useState<ContractView | "new" | null>(null);
   const [imp, setImp] = useState<{ wb: WorkBook; name: string } | null>(null);
   const [over, setOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -227,7 +236,7 @@ export function Contracts() {
     <>
       <button className="btn" onClick={() => fileInput.current?.click()}><Upload {...ICON} />Import Excel</button>
       <input ref={fileInput} type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ""; }} />
-      <button className="btn" onClick={() => downloadFile(contracts.length ? `contracts-${isoDay()}.xlsx` : "contracts-template.xlsx", contractWorkbookBytes(contracts), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}><Download {...ICON} />{contracts.length ? "Export Excel" : "Download template"}</button>
+      <button className="btn" onClick={() => downloadFile(contracts.length ? `contracts-${isoDay()}.xlsx` : "contracts-template.xlsx", contractWorkbookBytes(hub.data.contracts, customers), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}><Download {...ICON} />{contracts.length ? "Export Excel" : "Download template"}</button>
       <button className="btn primary" onClick={() => setEditing("new")}><Plus {...ICON} />New contract</button>
     </>
   );
@@ -251,8 +260,9 @@ export function Contracts() {
       {over && <div className="rounded-card border-2 border-dashed border-brand bg-brand-soft px-6 py-5 text-center font-medium text-brand">Drop the Excel file to preview the import</div>}
 
       {!contracts.length ? (
-        <EmptyState icon={<FileSignature {...ICON} />} title="No contract yet" body="Drop your contracts sheet anywhere on this page, or create the first contract by hand. You will see a preview before anything is saved.">
-          {actions}
+        <EmptyState icon={<FileSignature {...ICON} />} title="No contract yet" body={customers.length ? "Drop your contracts sheet anywhere on this page, or create the first contract by hand. Each contract is attached to a customer record, and you will see a preview before anything is saved." : "Contracts are attached to customer records. Create your customers first, then come back to add or import their contracts."}>
+          {!customers.length && <button className="btn primary" onClick={() => go("customers")}>Go to Customers</button>}
+          {customers.length > 0 && actions}
         </EmptyState>
       ) : (
         <>

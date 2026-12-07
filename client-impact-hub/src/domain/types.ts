@@ -113,16 +113,34 @@ export interface ContractStep {
   note?: string;
 }
 
+/** A customer record. It is the source of the customer's data: contracts point to it and read from it. */
+export interface Customer {
+  id: string;
+  name: string;
+  province: string;
+  segment?: string;
+  relationshipManager?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Contract {
   id: string;
   ref: number;
-  province: string;
-  client: string;
+  /** The customer this contract belongs to. Name and province are read from the customer record. */
+  customerId: string;
   steps: Record<ContractStepKey, ContractStep>;
   status: string;
   notes?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** A contract with its customer's data resolved, for display, statistics and export. */
+export interface ContractView extends Contract {
+  client: string;
+  province: string;
 }
 
 export interface RefLists {
@@ -175,6 +193,7 @@ export interface DataSet {
   journal: JournalEntry[];
   actions: Action[];
   reviews: Review[];
+  customers: Customer[];
   contracts: Contract[];
   refs: RefLists;
   settings: Settings;
@@ -211,6 +230,7 @@ export const emptyDataSet = (): DataSet => ({
   journal: [],
   actions: [],
   reviews: [],
+  customers: [],
   contracts: [],
   refs: structuredClone(DEFAULT_REFS),
   settings: { ...DEFAULT_SETTINGS },
