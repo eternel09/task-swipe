@@ -3,7 +3,7 @@ import type { Repository } from "../data/repository";
 import { changeEntries } from "./journal";
 import { deriveStatus, firstStage, stageForType } from "./lifecycle";
 import { sortReviews, suggestManagementActions } from "./metrics";
-import type { Action, Item, JournalEntry, JournalKind, Person, RefListKey, RefLists, Review, SuggestedField } from "./types";
+import type { Action, Contract, Item, JournalEntry, JournalKind, Person, RefListKey, RefLists, Review, SuggestedField } from "./types";
 import { addDays, cleanText, isoDay, makeShortTitle, normKey, nowIso, uid, uniq } from "./util";
 
 export type ItemDraft = Partial<Omit<Item, "id" | "ref" | "status" | "createdAt" | "updatedAt">> & Pick<Item, "title" | "domain" | "type" | "leadTeam">;
@@ -155,10 +155,20 @@ const ITEM_FIELDS: Record<RefListKey, (i: Item) => string[]> = {
   clients: (i) => i.clients,
   segments: (i) => i.segments,
   regions: (i) => (i.region ? [i.region] : []),
+  provinces: () => [],
+  contractStatuses: () => [],
 };
 
-export function refUsage(items: Item[], key: RefListKey, value: string): number {
-  return items.filter((i) => ITEM_FIELDS[key](i).includes(value)).length;
+const CONTRACT_FIELDS: Partial<Record<RefListKey, (c: Contract) => string>> = {
+  provinces: (c) => c.province,
+  contractStatuses: (c) => c.status,
+  clients: (c) => c.client,
+};
+
+/** Number of records (items and contracts) that use a referential value. */
+export function refUsage(items: Item[], key: RefListKey, value: string, contracts: Contract[] = []): number {
+  const of = CONTRACT_FIELDS[key];
+  return items.filter((i) => ITEM_FIELDS[key](i).includes(value)).length + (of ? contracts.filter((c) => of(c) === value).length : 0);
 }
 
 const swap = (list: string[], from: string, to: string) => uniq(list.map((v) => (v === from ? to : v)));
@@ -177,6 +187,8 @@ function renameInItem(i: Item, key: RefListKey, from: string, to: string): Item 
       return { ...i, segments: swap(i.segments, from, to) };
     case "regions":
       return { ...i, region: i.region === from ? to : i.region };
+    default:
+      return i;
   }
 }
 
@@ -185,7 +197,7 @@ export async function renameRefValue(repo: Repository, key: RefListKey, from: st
   const to = cleanText(toRaw).replace(/\n/g, " ");
   if (!to) throw new Error("The new name cannot be empty.");
   if (to === from) return;
-  const { refs, items, actions } = await repo.loadAll();
+  const { refs, items, actions, contracts } = await repo.loadAll();
   const clash = refs[key].find((v) => v !== from && normKey(v) === normKey(to));
   if (clash) throw new Error(`"${clash}" already exists in this list. Choose another name, or delete one of the two.`);
   const nextRefs: RefLists = { ...refs, [key]: refs[key].map((v) => (v === from ? to : v)) };
@@ -193,6 +205,11 @@ export async function renameRefValue(repo: Repository, key: RefListKey, from: st
   await repo.saveRefs(nextRefs);
   const touched = items.filter((i) => ITEM_FIELDS[key](i).includes(from)).map((i) => renameInItem(i, key, from, to));
   if (touched.length) await repo.putItems(touched);
+  if (key === "provinces" || key === "contractStatuses" || key === "clients") {
+    const field = key === "provinces" ? "province" : key === "contractStatuses" ? "status" : "client";
+    const cs = contracts.filter((c) => c[field] === from).map((c) => ({ ...c, [field]: to }));
+    if (cs.length) await repo.putContracts(cs);
+  }
   if (key === "teams") {
     const acts = actions.filter((a) => a.owner === from).map((a) => ({ ...a, owner: to }));
     if (acts.length) await repo.putActions(acts);
@@ -200,9 +217,9 @@ export async function renameRefValue(repo: Repository, key: RefListKey, from: st
 }
 
 export async function removeRefValue(repo: Repository, key: RefListKey, value: string) {
-  const { refs, items } = await repo.loadAll();
-  const n = refUsage(items, key, value);
-  if (n) throw new Error(`"${value}" is used by ${n} item${n > 1 ? "s" : ""}. Rename it, or reassign those items first.`);
+  const { refs, items, contracts } = await repo.loadAll();
+  const n = refUsage(items, key, value, contracts);
+  if (n) throw new Error(`"${value}" is used by ${n} record${n > 1 ? "s" : ""}. Rename it, or reassign those records first.`);
   await repo.saveRefs({ ...refs, [key]: refs[key].filter((v) => v !== value) });
 }
 

@@ -44,6 +44,19 @@ Dans *Settings → Export, backup and restore* :
 - **Restore from JSON** : remplace tout le contenu par une sauvegarde, après confirmation. Un fichier invalide est refusé sans rien modifier.
 - **Export to Excel** : un classeur avec les feuilles `EXECUTIVE TRACKER` (ré-importable), `Journal`, `Actions`, `Reviews`.
 
+## Contrats clients
+
+L'écran *Contracts* suit chaque contrat à travers quatre étapes de validation (visite de prospection, évaluation de risque, avis conformité, avis juridique), puis son statut. Il affiche le pipeline par étape, la répartition par province et la liste filtrable.
+
+L'import Excel (bouton *Import Excel*, ou fichier déposé sur la page) attend une ligne d'en-têtes `N°`, `PROVINCE`, `CLIENT`, `VISITE DE PROSPECTION`, `EVALUATION DE RISQUE`, `AVIS CONFORMITE`, `AVIS JURIDIQUE`, `STATUS`.
+
+- **Colonnes d'étape** : « OK » (ou une date, « favorable », « fait ») donne *Cleared* ; une cellule vide donne *Pending* ; « en cours » donne *In progress* ; « défavorable » donne *Rejected*. Tout autre texte est conservé en note et l'étape est marquée « à vérifier ».
+- **Colonne STATUS** : « CONTRAT VALIDE » devient *Contract validated*, « RELATION CLOTUREE » devient *Relationship closed*. Un circuit avec des flèches (« LEGAL→AML→FISCALITE », « RM … →CLIENT ») signifie que le contrat est *In progress* : le circuit est conservé dans le champ « Currently with, then next », pas comme statut.
+
+L'export réécrit la feuille dans le même format (« OK », « CONTRAT VALIDE », circuits avec flèches).
+
+Provinces et statuts de contrat sont des listes modifiables dans *Settings → Referentials*.
+
 ## Revues et présentation
 
 - *Reviews → Start new review* fige un instantané du portefeuille à la date « As of ». On édite ensuite le texte « Management actions required ».

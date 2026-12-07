@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import { DEFAULT_REFS, DEFAULT_SETTINGS, type Action, type DataSet, type Item, type JournalEntry, type RefLists, type Review, type SavedView, type Settings } from "../domain/types";
+import { DEFAULT_REFS, DEFAULT_SETTINGS, type Action, type Contract, type DataSet, type Item, type JournalEntry, type RefLists, type Review, type SavedView, type Settings } from "../domain/types";
 import type { Repository } from "./repository";
 
 interface KV {
@@ -12,6 +12,7 @@ class HubDb extends Dexie {
   journal!: Table<JournalEntry, string>;
   actions!: Table<Action, string>;
   reviews!: Table<Review, string>;
+  contracts!: Table<Contract, string>;
   views!: Table<SavedView, string>;
   kv!: Table<KV, string>;
 
@@ -25,6 +26,7 @@ class HubDb extends Dexie {
       views: "id",
       kv: "key",
     });
+    this.version(2).stores({ contracts: "id, ref, province, status" });
   }
 }
 
@@ -37,7 +39,7 @@ export class DexieRepository implements Repository {
 
   async loadAll(): Promise<DataSet> {
     const { db } = this;
-    const [items, journal, actions, reviews, views, refs, settings] = await Promise.all([
+    const [items, journal, actions, reviews, views, refs, settings, contracts] = await Promise.all([
       db.items.toArray(),
       db.journal.toArray(),
       db.actions.toArray(),
@@ -45,12 +47,14 @@ export class DexieRepository implements Repository {
       db.views.toArray(),
       db.kv.get("refs"),
       db.kv.get("settings"),
+      db.contracts.toArray(),
     ]);
     return {
       items,
       journal,
       actions,
       reviews,
+      contracts,
       views,
       refs: { ...structuredClone(DEFAULT_REFS), ...((refs?.value as RefLists | undefined) ?? {}) },
       settings: { ...DEFAULT_SETTINGS, ...((settings?.value as Settings | undefined) ?? {}) },
@@ -59,8 +63,9 @@ export class DexieRepository implements Repository {
 
   async replaceAll(data: DataSet) {
     const { db } = this;
-    await db.transaction("rw", [db.items, db.journal, db.actions, db.reviews, db.views, db.kv], async () => {
-      await Promise.all([db.items.clear(), db.journal.clear(), db.actions.clear(), db.reviews.clear(), db.views.clear(), db.kv.clear()]);
+    await db.transaction("rw", [db.items, db.journal, db.actions, db.reviews, db.views, db.kv, db.contracts], async () => {
+      await Promise.all([db.items.clear(), db.journal.clear(), db.actions.clear(), db.reviews.clear(), db.views.clear(), db.kv.clear(), db.contracts.clear()]);
+      await db.contracts.bulkPut(data.contracts ?? []);
       await db.items.bulkPut(data.items);
       await db.journal.bulkPut(data.journal);
       await db.actions.bulkPut(data.actions);
@@ -92,6 +97,12 @@ export class DexieRepository implements Repository {
   }
   async deleteActions(ids: string[]) {
     await this.db.actions.bulkDelete(ids);
+  }
+  async putContracts(contracts: Contract[]) {
+    await this.db.contracts.bulkPut(contracts);
+  }
+  async deleteContracts(ids: string[]) {
+    await this.db.contracts.bulkDelete(ids);
   }
   async putReview(review: Review) {
     await this.db.reviews.put(review);

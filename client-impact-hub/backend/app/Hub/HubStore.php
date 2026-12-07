@@ -8,6 +8,12 @@ use Illuminate\Support\Facades\DB;
 class HubStore
 {
     private const DEFAULT_REFS = [
+        'provinces' => [
+            'Kinshasa', 'Kongo Central', 'Kwango', 'Kwilu', 'Mai-Ndombe', 'Équateur', 'Mongala', 'Nord-Ubangi', 'Sud-Ubangi', 'Tshuapa',
+            'Tshopo', 'Bas-Uele', 'Haut-Uele', 'Ituri', 'Nord-Kivu', 'Sud-Kivu', 'Maniema', 'Haut-Katanga', 'Haut-Lomami', 'Lualaba',
+            'Tanganyika', 'Kasaï', 'Kasaï-Central', 'Kasaï-Oriental', 'Lomami', 'Sankuru',
+        ],
+        'contractStatuses' => ['In progress', 'Contract validated', 'Relationship closed'],
         'domains' => ['Cash Management', 'Commerce International'],
         'products' => [],
         'teams' => ['IT', 'Business', 'Operations', 'Risk', 'Data', 'RM', 'Commerce International'],
@@ -39,10 +45,10 @@ class HubStore
     public function replaceAll(array $data): void
     {
         DB::transaction(function () use ($data) {
-            foreach (['saved_views', 'reviews', 'actions', 'journal_entries', 'items', 'hub_settings'] as $table) {
+            foreach (['saved_views', 'reviews', 'contracts', 'actions', 'journal_entries', 'items', 'hub_settings'] as $table) {
                 DB::table($table)->delete();
             }
-            foreach (['items', 'journal', 'actions', 'reviews', 'views'] as $kind) {
+            foreach (['items', 'journal', 'actions', 'reviews', 'contracts', 'views'] as $kind) {
                 $this->upsert($kind, $data[$kind] ?? []);
             }
             $this->saveSetting('refs', $data['refs']);

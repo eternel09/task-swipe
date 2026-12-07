@@ -20,6 +20,8 @@ const LISTS: { key: RefListKey | "people"; label: string; help: string }[] = [
   { key: "clients", label: "Clients", help: "Clients that can be named on an item." },
   { key: "segments", label: "Segments", help: "Client segments, such as Corporate, PSI or SME." },
   { key: "regions", label: "Regions", help: "Regions, such as ALL or HO." },
+  { key: "provinces", label: "Provinces", help: "Provinces a contract can be attached to." },
+  { key: "contractStatuses", label: "Contract statuses", help: "Statuses a contract can take." },
 ];
 
 function RefRow({ value, usage, onRename, onDelete }: { value: string; usage: number; onRename: (v: string) => Promise<unknown>; onDelete: () => void }) {
@@ -33,7 +35,7 @@ function RefRow({ value, usage, onRename, onDelete }: { value: string; usage: nu
       {edit === null ? (
         <>
           <span className="min-w-0 flex-1 truncate">{value}</span>
-          <span className="num whitespace-nowrap text-[12.5px] text-ink-3">{usage ? plural(usage, "item") : "Not used"}</span>
+          <span className="num whitespace-nowrap text-[12.5px] text-ink-3">{usage ? plural(usage, "record") : "Not used"}</span>
           <button className="iconbtn !h-7 !w-7" onClick={() => setEdit(value)} aria-label={`Rename ${value}`}><Pencil {...ICON} /></button>
           <button className="iconbtn !h-7 !w-7" onClick={onDelete} aria-label={`Delete ${value}`}><Trash2 {...ICON} /></button>
         </>
@@ -50,7 +52,7 @@ function RefRow({ value, usage, onRename, onDelete }: { value: string; usage: nu
 
 function Referentials() {
   const hub = useHub();
-  const { refs, items } = hub.data;
+  const { refs, items, contracts } = hub.data;
   const [tab, setTab] = useState<RefListKey | "people">("teams");
   const [value, setValue] = useState("");
   const [team, setTeam] = useState("");
@@ -93,7 +95,7 @@ function Referentials() {
               </div>
             ))
           : refs[tab].map((v) => (
-              <RefRow key={v} value={v} usage={refUsage(items, tab, v)}
+              <RefRow key={v} value={v} usage={refUsage(items, tab, v, contracts)}
                 onRename={(nv) => hub.run((r) => renameRefValue(r, tab, v, nv), "Renamed everywhere")}
                 onDelete={() => hub.run((r) => removeRefValue(r, tab, v), `"${v}" deleted`)} />
             ))}
