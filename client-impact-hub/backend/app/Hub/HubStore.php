@@ -13,7 +13,7 @@ class HubStore
             'Tshopo', 'Bas-Uele', 'Haut-Uele', 'Ituri', 'Nord-Kivu', 'Sud-Kivu', 'Maniema', 'Haut-Katanga', 'Haut-Lomami', 'Lualaba',
             'Tanganyika', 'Kasaï', 'Kasaï-Central', 'Kasaï-Oriental', 'Lomami', 'Sankuru',
         ],
-        'contractStatuses' => ['In progress', 'Contract validated', 'Relationship closed'],
+        'contractStatuses' => ['In progress', 'Signed', 'On hold', 'Rejected'],
         'domains' => ['Cash Management', 'Commerce International'],
         'products' => [],
         'teams' => ['IT', 'Business', 'Operations', 'Risk', 'Data', 'RM', 'Commerce International'],
