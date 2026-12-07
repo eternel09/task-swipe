@@ -92,6 +92,7 @@ final class Rules
             "$p.client" => ['required', 'string', 'max:255'],
             "$p.status" => ['present', 'nullable', 'string', 'max:255'],
             "$p.steps" => ['required', 'array'],
+            "$p.routing" => ['nullable', 'string', 'max:1000'],
             "$p.notes" => ['nullable', 'string', 'max:20000'],
             "$p.createdAt" => ['required', ...self::ISO],
             "$p.updatedAt" => ['required', ...self::ISO],

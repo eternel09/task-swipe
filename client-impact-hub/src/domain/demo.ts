@@ -52,8 +52,8 @@ const SEEDS: Seed[] = [
 ];
 
 export const DEMO_REFS: RefLists = {
-  provinces: [...DRC_PROVINCES],
-  contractStatuses: ["In progress", "Signed", "On hold", "Rejected"],
+  provinces: [...DRC_PROVINCES, "Lubumbashi", "Kolwezi", "Goma", "Matadi", "Kisangani"],
+  contractStatuses: ["In progress", "Contract validated", "Relationship closed"],
   domains: ["Cash Management", "Commerce International"],
   products: ["SWIFT payments", "MT940 statements", "Time deposits", "E-banking portal", "Payment certificates", "E-receipts", "Account statements", "Core banking", "Reporting", "Trade finance"],
   teams: ["IT", "Business", "Operations", "Risk", "Data", "RM", "Commerce International"],
@@ -66,7 +66,7 @@ export const DEMO_REFS: RefLists = {
     { name: "Samuel Nkosi", team: "RM" },
     { name: "Odile Tshimanga", team: "Commerce International" },
   ],
-  clients: ["Aurelis Télécom", "Brasseries Kimya", "Minéra Katala", "Agro-Savane SA", "Transports Mbila", "Fonderies du Sud", "Cimenterie Lukala", "Cuivres de Kolwa", "Logistique Dilolo", "Coopérative Virunga Café", "Port Sec de Matadi", "Sucrière du Bas-Fleuve", "Scieries de la Lindi", "Diamants Mbuji"],
+  clients: ["Aurelis Télécom", "Brasseries Kimya", "Minéra Katala", "Agro-Savane SA", "Transports Mbila", "Fonderies du Sud", "Cimenterie Lukala", "Cuivres de Kolwa", "Logistique Dilolo", "Coopérative Virunga Café", "Port Sec de Matadi", "Sucrière du Bas-Fleuve", "Scieries de la Lindi", "Station Limete Nord"],
   segments: ["Corporate", "PSI", "SME"],
   regions: ["ALL", "HO"],
 };

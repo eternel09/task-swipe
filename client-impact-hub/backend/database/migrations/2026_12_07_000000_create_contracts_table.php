@@ -16,6 +16,8 @@ return new class extends Migration
             $t->string('client')->index();
             $t->string('status')->index();
             $t->jsonb('steps');
+            // While in progress: who holds the file and where it goes next.
+            $t->text('routing')->nullable();
             $t->text('notes')->nullable();
             $t->string('created_at', 32);
             $t->string('updated_at', 32);

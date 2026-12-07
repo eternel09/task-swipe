@@ -1,7 +1,7 @@
 // Excel import and export of the contracts sheet.
 import * as XLSX from "xlsx";
 import type { Repository } from "../data/repository";
-import { emptySteps, normalizeContract, parseStepCell } from "../domain/contracts";
+import { emptySteps, normalizeContract, parseStatusCell, parseStepCell, statusKind } from "../domain/contracts";
 import { findRef } from "../domain/ops";
 import { ContractSchema } from "../domain/schema";
 import { CONTRACT_STEPS, type Contract, type DataSet, type RefLists } from "../domain/types";
@@ -66,6 +66,13 @@ export function buildContractPreview(wb: XLSX.WorkBook, opts: { mode: "merge" | 
     return value;
   };
 
+  /** The hub's own statuses are added to the list silently when an older list lacks them. */
+  const canonStatus = (value: string): string => {
+    const hit = findRef(refs.contractStatuses ?? [], value) ?? findRef(newRefs.contractStatuses, value);
+    if (!hit) newRefs.contractStatuses.push(value);
+    return hit ?? value;
+  };
+
   for (let r = found.head + 1; r < found.rows.length; r++) {
     const cells = found.rows[r];
     const client = cleanText(cells[cClient]).replace(/\n/g, " ");
@@ -81,12 +88,17 @@ export function buildContractPreview(wb: XLSX.WorkBook, opts: { mode: "merge" | 
     }
     const wanted = Number(cells[cRef]);
     const ref = Number.isInteger(wanted) && wanted > 0 ? wanted : 0;
+    const rawStatus = cleanText(cells[cStatus]).replace(/\n/g, " ");
+    const st = parseStatusCell(rawStatus);
+    const status = st.mapped ? canonStatus(st.status) : canon("contractStatuses", st.status, row, "Status");
+    if (st.mapped && rawStatus && rawStatus !== status) row.changes.push({ field: "Status", before: rawStatus, after: st.routing ? `${status}, with ${st.routing}` : status });
     const contract: Contract = {
       id: uid(), ref,
       province: canon("provinces", cleanText(cells[cProv]), row, "Province"),
       client: canon("clients", client, row, "Client"),
       steps,
-      status: canon("contractStatuses", cleanText(cells[cStatus]), row, "Status"),
+      status,
+      routing: st.routing,
       createdAt: now, updatedAt: now,
     };
     const key = `${ref}|${normKey(client)}`;
@@ -127,8 +139,18 @@ export async function commitContractImport(repo: Repository, preview: ContractPr
 }
 
 const stepCell = (s: Contract["steps"][keyof Contract["steps"]]): string => {
-  const word = s.state === "Pending" ? "" : s.state;
-  return [word, s.date ? dayOf(s.date) : "", s.note && s.note !== word ? s.note : ""].filter(Boolean).join(", ");
+  // Written the way the sheet is kept: "OK" for a cleared step.
+  const word = { Pending: "", Cleared: "OK", "In progress": "EN COURS", Rejected: "DEFAVORABLE" }[s.state];
+  return [word, s.date ? dayOf(s.date) : "", s.note ?? ""].filter(Boolean).join(", ");
+};
+
+/** Writes the status the way the sheet is kept: the routing while in progress, the French wording for final statuses. */
+const statusCell = (c: Contract): string => {
+  const kind = statusKind(c.status);
+  if (kind === "progress") return c.routing ? c.routing.replace(/ → /g, "→") : c.status === "In progress" ? "" : c.status;
+  if (c.status === "Contract validated") return "CONTRAT VALIDE";
+  if (c.status === "Relationship closed") return "RELATION CLOTUREE";
+  return c.status;
 };
 
 /** Same columns as the client's sheet, so the export can be edited in Excel and imported again. */
@@ -138,7 +160,7 @@ export function contractWorkbookBytes(contracts: Contract[]): Uint8Array<ArrayBu
     PROVINCE: c.province,
     CLIENT: c.client,
     ...Object.fromEntries(CONTRACT_STEPS.map((s) => [s.header, stepCell(c.steps[s.key])])),
-    STATUS: c.status,
+    STATUS: statusCell(c),
   }));
   const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ "N°": "", PROVINCE: "", CLIENT: "", ...Object.fromEntries(CONTRACT_STEPS.map((s) => [s.header, ""])), STATUS: "" }]);
   ws["!cols"] = [6, 20, 32, 30, 30, 30, 30, 16].map((wch) => ({ wch }));

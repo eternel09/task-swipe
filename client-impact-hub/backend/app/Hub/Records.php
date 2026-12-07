@@ -44,7 +44,7 @@ final class Records
         ],
         'contracts' => [
             'table' => 'contracts',
-            'fields' => ['id' => 'id', 'ref' => 'ref', 'province' => 'province', 'client' => 'client', 'status' => 'status', 'steps' => 'steps', 'notes' => 'notes', 'createdAt' => 'created_at', 'updatedAt' => 'updated_at'],
+            'fields' => ['id' => 'id', 'ref' => 'ref', 'province' => 'province', 'client' => 'client', 'status' => 'status', 'steps' => 'steps', 'routing' => 'routing', 'notes' => 'notes', 'createdAt' => 'created_at', 'updatedAt' => 'updated_at'],
             'json' => ['steps'],
             'text' => ['province', 'status'],
         ],

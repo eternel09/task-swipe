@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { WorkBook } from "xlsx";
 import { Download, FileSignature, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { CountUp } from "../charts/charts";
-import { clearedCount, contractStats, emptySteps, isBlocked, isFullyCleared, saveContract, stepList, whereLabel } from "../domain/contracts";
+import { clearedCount, contractStats, emptySteps, saveContract, statusKind, stepList, whereLabel, type StatusKind } from "../domain/contracts";
 import { addRefValue } from "../domain/ops";
 import { CONTRACT_STEPS, STEP_STATES, type Contract, type ContractStep, type ContractStepKey, type StepState } from "../domain/types";
 import { fmtDate, isoDay, normKey, plural } from "../domain/util";
@@ -61,21 +61,24 @@ function Pipeline({ stats, play }: { stats: ReturnType<typeof contractStats>; pl
   );
 }
 
-interface Draft { id?: string; province: string; client: string; status: string; steps: Record<ContractStepKey, ContractStep>; notes: string }
+const KIND_TONE: Record<StatusKind, Tone> = { validated: "info", progress: "gold", closed: "neutral" };
+export const StatusBadge = ({ status }: { status: string }) => <Pill tone={KIND_TONE[statusKind(status)]}>{status || "Not set"}</Pill>;
+
+interface Draft { id?: string; province: string; client: string; status: string; routing: string; steps: Record<ContractStepKey, ContractStep>; notes: string }
 
 function ContractEditor({ contract, onClose }: { contract: Contract | null; onClose: () => void }) {
   const hub = useHub();
   const { refs } = hub.data;
   const [d, setD] = useState<Draft>(() => contract
-    ? { id: contract.id, province: contract.province, client: contract.client, status: contract.status, steps: structuredClone(contract.steps), notes: contract.notes ?? "" }
-    : { province: "", client: "", status: refs.contractStatuses[0] ?? "", steps: emptySteps(), notes: "" });
+    ? { id: contract.id, province: contract.province, client: contract.client, status: contract.status, routing: contract.routing ?? "", steps: structuredClone(contract.steps), notes: contract.notes ?? "" }
+    : { province: "", client: "", status: refs.contractStatuses[0] ?? "", routing: "", steps: emptySteps(), notes: "" });
   const [tried, setTried] = useState(false);
   const setStep = (key: ContractStepKey, patch: Partial<ContractStep>) => setD((x) => ({ ...x, steps: { ...x.steps, [key]: { ...x.steps[key], ...patch } } }));
   const errors = { client: !d.client ? "Choose the client." : "", province: !d.province ? "Choose the province." : "" };
   const save = async () => {
     setTried(true);
     if (errors.client || errors.province) return;
-    const saved = await hub.run((r) => saveContract(r, { ...d, notes: d.notes || undefined }), contract ? "Contract saved" : "Contract created");
+    const saved = await hub.run((r) => saveContract(r, { ...d, routing: d.routing || undefined, notes: d.notes || undefined }), contract ? "Contract saved" : "Contract created");
     if (saved) onClose();
   };
   const remove = async () => {
@@ -100,6 +103,11 @@ function ContractEditor({ contract, onClose }: { contract: Contract | null; onCl
           <Select value={d.province} onChange={(v) => setD({ ...d, province: v })} options={refs.provinces} placeholder="Choose" bad={tried && !!errors.province} />
         </Field>
         <Field label="Contract status"><Select value={d.status} onChange={(v) => setD({ ...d, status: v })} options={refs.contractStatuses} placeholder="Not set" /></Field>
+        {statusKind(d.status) === "progress" && (
+          <Field label="Currently with, then next" hint="Who holds the file and where it goes next. Separate the stages with an arrow, for example: Legal → AML → Tax." className="col-span-full">
+            <input className="inp" value={d.routing} onChange={(e) => setD({ ...d, routing: e.target.value })} onBlur={(e) => setD((x) => ({ ...x, routing: e.target.value.split(/\s*(?:→|->|=>)\s*/).map((s) => s.trim()).filter(Boolean).join(" → ") }))} placeholder="Legal → AML → Tax" />
+          </Field>
+        )}
       </div>
 
       <h3 className="h4 !mb-2 mt-6">Validation steps</h3>
@@ -172,7 +180,7 @@ function ContractImport({ wb, fileName, onClose }: { wb: WorkBook; fileName: str
                     {s.step.note && <span className={`mt-1 block max-w-[170px] ${r.toCheck.includes(s.label) ? "warn !font-normal" : "text-ink-2"}`}>{r.toCheck.includes(s.label) ? "To check: " : ""}{s.step.note}</span>}
                   </td>
                 ))}
-                <td>{r.contract.status || <span className="warn">Not set</span>}</td>
+                <td><StatusBadge status={r.contract.status} />{r.contract.routing && <span className="mt-1 block max-w-[180px] text-[12.5px] text-ink-2">{r.contract.routing}</span>}</td>
                 <td className="text-[12.5px]">
                   {r.changes.map((x, i) => <div key={i}><span className="text-ink-3">{x.field}: </span><span className="text-ink-2 line-through decoration-ink-3">{x.before}</span> → <span className="font-medium">{x.after}</span></div>)}
                   {!r.changes.length && <span className="text-ink-3">None</span>}
@@ -204,8 +212,8 @@ export function Contracts() {
     const k = normKey(q);
     return contracts
       .filter((c) => (!province || c.province === province) && (!status || c.status === status))
-      .filter((c) => !where || (where === "cleared" ? isFullyCleared(c) : where === "blocked" ? isBlocked(c) : !isFullyCleared(c) && !isBlocked(c)))
-      .filter((c) => !k || normKey(`${c.ref} ${c.client} ${c.province} ${c.status} ${Object.values(c.steps).map((s) => s.note ?? "").join(" ")}`).includes(k))
+      .filter((c) => !where || statusKind(c.status) === where)
+      .filter((c) => !k || normKey(`${c.ref} ${c.client} ${c.province} ${c.status} ${c.routing ?? ""} ${Object.values(c.steps).map((s) => s.note ?? "").join(" ")}`).includes(k))
       .sort((a, b) => a.ref - b.ref);
   }, [contracts, q, province, status, where]);
   const stats = useMemo(() => contractStats(shown), [shown]);
@@ -231,11 +239,12 @@ export function Contracts() {
       <button className="btn primary" onClick={() => setEditing("new")}><Plus {...ICON} />New contract</button>
     </>
   );
+  const pct = (n: number) => `${Math.round((100 * n) / Math.max(1, stats.total))}% of contracts`;
   const cards: { label: string; tone: Tone; value: number; sub: string; key: string }[] = [
     { label: "Contracts", tone: "brand", value: stats.total, sub: `In ${plural(stats.byProvince.length, "province")}`, key: "" },
-    { label: "All steps cleared", tone: "info", value: stats.cleared, sub: `${Math.round((100 * stats.cleared) / Math.max(1, stats.total))}% of contracts`, key: "cleared" },
-    { label: "In validation", tone: "gold", value: stats.inFlight, sub: "At least one step still open", key: "flight" },
-    { label: "Blocked", tone: "crit", value: stats.blocked, sub: "A step was rejected", key: "blocked" },
+    { label: "Validated", tone: "info", value: stats.validated, sub: pct(stats.validated), key: "validated" },
+    { label: "In progress", tone: "gold", value: stats.progress, sub: "Still moving between teams", key: "progress" },
+    { label: "Relationship closed", tone: "neutral", value: stats.closed, sub: pct(stats.closed), key: "closed" },
   ];
 
   return (
@@ -260,7 +269,7 @@ export function Contracts() {
             {cards.map((c, n) => (
               <button key={c.label} className={`card kpi rise text-left${where === c.key && c.key ? " ring-2 ring-brand" : ""}`} style={{ animationDelay: `${n * 70}ms` }} onClick={() => setWhere(where === c.key ? "" : c.key)} aria-pressed={c.key ? where === c.key : undefined} title={c.key ? "Click to filter the list" : undefined}>
                 <div className="k"><i style={{ "--c": TONE[c.tone].c } as React.CSSProperties} />{c.label}</div>
-                <div className="v num" style={c.tone === "crit" && c.value ? { color: "var(--crit)" } : undefined}><CountUp to={c.value} play={play} /></div>
+                <div className="v num"><CountUp to={c.value} play={play} /></div>
                 <div className="d">{c.sub}</div>
               </button>
             ))}
@@ -272,20 +281,20 @@ export function Contracts() {
               <Pipeline stats={stats} play={play} />
             </div>
             <div className="card">
-              <div className="chead"><h2>By province</h2><p className="sub">{stats.byStatus.map((s) => `${s.count} ${s.status.toLowerCase()}`).join(", ")}</p></div>
+              <div className="chead"><h2>By province</h2><p className="sub">Contracts and how many are validated</p></div>
               <div className="bars" key={play}>
                 {stats.byProvince.slice(0, 8).map((p) => (
                   <div className="bar" key={p.province}>
                     <div className="bl">
                       <button className="border-0 bg-transparent p-0 hover:text-brand" onClick={() => setProvince(province === p.province ? "" : p.province)}>{p.province}</button>
-                      <span className="num">{plural(p.total, "contract")}, {p.cleared} cleared</span>
+                      <span className="num">{plural(p.total, "contract")}, {p.validated} validated</span>
                     </div>
-                    <div className="track"><div className="inv grow" style={{ width: `${(100 * p.total) / maxProv}%` }} /><div className="lead grow" style={{ width: `${(100 * p.cleared) / maxProv}%` }} /></div>
+                    <div className="track"><div className="inv grow" style={{ width: `${(100 * p.total) / maxProv}%` }} /><div className="lead grow" style={{ width: `${(100 * p.validated) / maxProv}%` }} /></div>
                   </div>
                 ))}
                 {stats.byProvince.length > 8 && <p className="foot">and {plural(stats.byProvince.length - 8, "other province")}</p>}
               </div>
-              <div className="legend"><span><i className="bg-brand" />All steps cleared</span><span><i className="bg-brand/[.22]" />Contracts</span></div>
+              <div className="legend"><span><i className="bg-brand" />Validated</span><span><i className="bg-brand/[.22]" />Contracts</span></div>
             </div>
           </section>
 
@@ -297,12 +306,12 @@ export function Contracts() {
               </span>
               <Select className="!w-auto" aria-label="Province" value={province} onChange={setProvince} options={provinces} placeholder="All provinces" />
               <Select className="!w-auto" aria-label="Contract status" value={status} onChange={setStatus} options={statuses} placeholder="All statuses" />
-              <Select className="!w-auto" aria-label="Validation" value={where} onChange={setWhere} options={[{ value: "cleared", label: "All steps cleared" }, { value: "flight", label: "In validation" }, { value: "blocked", label: "Blocked" }]} placeholder="Any validation state" />
+              <Select className="!w-auto" aria-label="Outcome" value={where} onChange={setWhere} options={[{ value: "validated", label: "Validated" }, { value: "progress", label: "In progress" }, { value: "closed", label: "Relationship closed" }]} placeholder="Any outcome" />
               {(q || province || status || where) && <button className="btn ghost" onClick={() => { setQ(""); setProvince(""); setStatus(""); setWhere(""); }}><X {...ICON} />Clear</button>}
             </div>
             <div className="scroll-x overflow-x-auto">
               <table className="pri">
-                <thead><tr><th>N°</th><th>Client</th><th>Province</th><th>Validation</th>{CONTRACT_STEPS.map((s) => <th key={s.key}>{s.label}</th>)}<th>Status</th></tr></thead>
+                <thead><tr><th>N°</th><th>Client</th><th>Province</th><th>Steps</th>{CONTRACT_STEPS.map((s) => <th key={s.key}>{s.label}</th>)}<th>Status</th></tr></thead>
                 <tbody>
                   {shown.map((c, n) => (
                     <tr key={c.id} className="click rowin" style={{ animationDelay: `${Math.min(n, 14) * 28}ms` }} tabIndex={0} onClick={() => setEditing(c)} onKeyDown={(e) => e.key === "Enter" && setEditing(c)}>
@@ -316,7 +325,7 @@ export function Contracts() {
                           {s.step.date && <span className="mt-1 block whitespace-nowrap text-ink-3">{fmtDate(s.step.date, true)}</span>}
                         </td>
                       ))}
-                      <td><Pill tone="neutral" plain>{c.status || "Not set"}</Pill></td>
+                      <td><StatusBadge status={c.status} /></td>
                     </tr>
                   ))}
                   {!shown.length && <tr><td colSpan={9} className="py-8 text-center text-ink-3">No contract matches these filters. Clear a filter to see more.</td></tr>}
