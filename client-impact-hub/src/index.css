@@ -1609,3 +1609,150 @@
     }
   }
 }
+
+/* ------------------------------------------------------------------ sidebar layout */
+@layer components {
+  .shell {
+    @apply grid min-h-screen;
+    grid-template-columns: 248px minmax(0, 1fr);
+    transition: grid-template-columns 0.3s var(--ease);
+  }
+  .shell[data-collapsed] {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .content {
+    @apply min-w-0;
+  }
+  .side {
+    @apply sticky top-0 flex h-screen flex-col overflow-hidden border-r border-line bg-surface;
+    padding: 18px 14px;
+    gap: 22px;
+    z-index: 40;
+  }
+  .side-top {
+    @apply flex items-center justify-between;
+    gap: 8px;
+    min-height: 40px;
+    padding-left: 6px;
+  }
+  .side-logo {
+    @apply min-w-0 overflow-hidden;
+  }
+  .side .nav {
+    @apply flex-col;
+    gap: 3px;
+  }
+  .side .nav a {
+    border-radius: 10px;
+    padding: 10px 12px;
+    gap: 12px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .side .nav a:hover {
+    @apply bg-surface-2;
+  }
+  .side .nav a.on {
+    @apply bg-brand-soft;
+    box-shadow: none;
+  }
+  .side .nav .nl {
+    @apply min-w-0 flex-1 overflow-hidden text-ellipsis;
+  }
+  .side .who {
+    @apply mt-auto flex items-center border-t border-line text-ink-2;
+    gap: 10px;
+    padding: 14px 4px 0;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .side .av {
+    @apply grid flex-none place-items-center rounded-full bg-brand-soft font-medium text-brand;
+    width: 34px;
+    height: 34px;
+  }
+  .side .who-text {
+    @apply min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+  .side .who-text b {
+    @apply block overflow-hidden text-ellipsis font-medium text-ink;
+  }
+
+  /* Collapsed: an icon rail. Labels stay available as tooltips and to screen readers. */
+  .shell[data-collapsed] .side {
+    padding: 18px 10px;
+    align-items: center;
+  }
+  .shell[data-collapsed] .side-top {
+    padding-left: 0;
+    justify-content: center;
+  }
+  .shell[data-collapsed] .side-logo,
+  .shell[data-collapsed] .who-text,
+  .shell[data-collapsed] .who .iconbtn {
+    display: none;
+  }
+  .shell[data-collapsed] .nav {
+    align-items: center;
+  }
+  .shell[data-collapsed] .nav a {
+    position: relative;
+    padding: 11px;
+  }
+  .shell[data-collapsed] .nav .nl {
+    @apply sr-only;
+  }
+  .shell[data-collapsed] .nav .count {
+    display: none;
+  }
+  .shell[data-collapsed] .nav .count.warn {
+    @apply absolute block rounded-full bg-gold p-0;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    font-size: 0;
+  }
+  .shell[data-collapsed] .who {
+    padding: 14px 0 0;
+    justify-content: center;
+  }
+}
+
+/* Narrow screens: the sidebar becomes a horizontal bar above the page. */
+@media (max-width: 860px) {
+  .shell,
+  .shell[data-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side,
+  .shell[data-collapsed] .side {
+    position: sticky;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .side-toggle,
+  .side .who-text,
+  .shell[data-collapsed] .side-logo {
+    display: none;
+  }
+  .side .nav,
+  .shell[data-collapsed] .nav {
+    flex-direction: row;
+    align-items: center;
+  }
+  .side .nav .nl {
+    @apply sr-only;
+  }
+  .side .who,
+  .shell[data-collapsed] .who {
+    margin: 0 0 0 auto;
+    border-top: 0;
+    padding: 0;
+  }
+}
