@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { CalendarDays, FileSignature, LayoutDashboard, List, ListChecks, LogOut, PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon } from "lucide-react";
+import { CalendarDays, FileSignature, LayoutDashboard, List, ListChecks, LogOut, PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Users } from "lucide-react";
 import { isOpen } from "./domain/lifecycle";
 import { fmtDate } from "./domain/util";
 import { Presentation } from "./present/Presentation";
 import { ActionsScreen } from "./screens/ActionsScreen";
 import { Contracts } from "./screens/Contracts";
+import { Customers } from "./screens/Customers";
 import { ExecutiveReview } from "./screens/ExecutiveReview";
 import { ItemDrawer } from "./screens/ItemDrawer";
 import { ItemForm } from "./screens/ItemForm";
@@ -27,6 +28,7 @@ export function App() {
   const open = hub.items.filter(isOpen);
   const withAlerts = open.filter((i) => (hub.alerts.get(i.id) ?? []).length).length;
   const lateActions = hub.data.actions.filter((a) => a.status === "Open" && a.dueDate && a.dueDate < hub.today).length;
+  const customerCount = hub.data.customers.length;
   const tab = route.name === "new" || route.name === "edit" ? "portfolio" : route.name;
   const link = (name: string, href: string, icon: React.ReactNode, label: string, extra?: React.ReactNode) => (
     <a href={href} className={tab === name ? "on" : ""} aria-current={tab === name ? "page" : undefined} title={label}>{icon}<span className="nl">{label}</span>{extra}</a>
@@ -53,6 +55,7 @@ export function App() {
             {link("actions", "#/actions", <ListChecks {...ICON} />, "Actions and follow-ups", lateActions > 0 && <span className="count warn num" title={`${lateActions} overdue actions`}>{lateActions}</span>)}
             {link("reviews", "#/reviews", <CalendarDays {...ICON} />, "Reviews")}
             <div className="nav-group">Client onboarding</div>
+            {link("customers", "#/customers", <Users {...ICON} />, "Customers", customerCount > 0 && <span className="count num" title={`${customerCount} customers`}>{customerCount}</span>)}
             {link("contracts", "#/contracts", <FileSignature {...ICON} />, "Contracts", hub.data.contracts.length > 0 && <span className="count num" title={`${hub.data.contracts.length} contracts`}>{hub.data.contracts.length}</span>)}
             <div className="nav-group">Administration</div>
             {link("settings", "#/settings", <SettingsIcon {...ICON} />, "Settings")}
@@ -76,6 +79,7 @@ export function App() {
           {route.name === "portfolio" && <Portfolio />}
           {route.name === "actions" && <ActionsScreen />}
           {route.name === "reviews" && <Reviews />}
+          {route.name === "customers" && <Customers />}
           {route.name === "contracts" && <Contracts />}
           {route.name === "settings" && <SettingsScreen />}
           {route.name === "new" && <ItemForm key="form-new" />}

@@ -17,10 +17,9 @@ const LISTS: { key: RefListKey | "people"; label: string; help: string }[] = [
   { key: "products", label: "Products", help: "Products and channels items relate to." },
   { key: "teams", label: "Teams", help: "Teams that lead or are involved in items." },
   { key: "people", label: "People", help: "Named persons who can be accountable or own actions." },
-  { key: "clients", label: "Clients", help: "Clients that can be named on an item." },
   { key: "segments", label: "Segments", help: "Client segments, such as Corporate, PSI or SME." },
   { key: "regions", label: "Regions", help: "Regions, such as ALL or HO." },
-  { key: "provinces", label: "Provinces", help: "Provinces a contract can be attached to." },
+  { key: "provinces", label: "Provinces", help: "Provinces a customer record can be attached to." },
   { key: "contractStatuses", label: "Contract statuses", help: "Statuses a contract can take." },
 ];
 
@@ -52,7 +51,7 @@ function RefRow({ value, usage, onRename, onDelete }: { value: string; usage: nu
 
 function Referentials() {
   const hub = useHub();
-  const { refs, items, contracts } = hub.data;
+  const { refs, items, contracts, customers } = hub.data;
   const [tab, setTab] = useState<RefListKey | "people">("teams");
   const [value, setValue] = useState("");
   const [team, setTeam] = useState("");
@@ -95,7 +94,7 @@ function Referentials() {
               </div>
             ))
           : refs[tab].map((v) => (
-              <RefRow key={v} value={v} usage={refUsage(items, tab, v, contracts)}
+              <RefRow key={v} value={v} usage={refUsage(items, tab, v, contracts, customers)}
                 onRename={(nv) => hub.run((r) => renameRefValue(r, tab, v, nv), "Renamed everywhere")}
                 onDelete={() => hub.run((r) => removeRefValue(r, tab, v), `"${v}" deleted`)} />
             ))}

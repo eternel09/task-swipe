@@ -83,16 +83,29 @@ final class Rules
         ];
     }
 
+    public static function customer(string $p): array
+    {
+        return [
+            "$p.id" => ['required', 'string', 'max:64'],
+            "$p.name" => ['required', 'string', 'max:255'],
+            "$p.province" => ['present', 'nullable', 'string', 'max:255'],
+            "$p.segment" => ['nullable', 'string', 'max:255'],
+            "$p.relationshipManager" => ['nullable', 'string', 'max:255'],
+            "$p.notes" => ['nullable', 'string', 'max:20000'],
+            "$p.createdAt" => ['required', ...self::ISO],
+            "$p.updatedAt" => ['required', ...self::ISO],
+        ];
+    }
+
+    /** A contract points to its customer. It carries no customer data of its own. */
     public static function contract(string $p): array
     {
         $rules = [
             "$p.id" => ['required', 'string', 'max:64'],
             "$p.ref" => ['required', 'integer', 'min:1'],
-            "$p.province" => ['present', 'nullable', 'string', 'max:255'],
-            "$p.client" => ['required', 'string', 'max:255'],
+            "$p.customerId" => ['required', 'string', 'max:64'],
             "$p.status" => ['present', 'nullable', 'string', 'max:255'],
             "$p.steps" => ['required', 'array'],
-            "$p.routing" => ['nullable', 'string', 'max:1000'],
             "$p.notes" => ['nullable', 'string', 'max:20000'],
             "$p.createdAt" => ['required', ...self::ISO],
             "$p.updatedAt" => ['required', ...self::ISO],
@@ -168,7 +181,7 @@ final class Rules
 
     public static function dataSet(): array
     {
-        return ['items' => ['present', 'array'], 'journal' => ['present', 'array'], 'actions' => ['present', 'array'], 'reviews' => ['present', 'array'], 'contracts' => ['sometimes', 'array'], 'views' => ['nullable', 'array'], 'refs' => ['required', 'array'], 'settings' => ['required', 'array']]
-            + self::item('items.*') + self::journal('journal.*') + self::action('actions.*') + self::review('reviews.*') + self::contract('contracts.*') + self::view('views.*') + self::refs('refs') + self::settings('settings');
+        return ['items' => ['present', 'array'], 'journal' => ['present', 'array'], 'actions' => ['present', 'array'], 'reviews' => ['present', 'array'], 'customers' => ['sometimes', 'array'], 'contracts' => ['sometimes', 'array'], 'views' => ['nullable', 'array'], 'refs' => ['required', 'array'], 'settings' => ['required', 'array']]
+            + self::item('items.*') + self::journal('journal.*') + self::action('actions.*') + self::review('reviews.*') + self::customer('customers.*') + self::contract('contracts.*') + self::view('views.*') + self::refs('refs') + self::settings('settings');
     }
 }

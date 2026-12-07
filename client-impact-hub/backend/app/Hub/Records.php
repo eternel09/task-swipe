@@ -42,11 +42,17 @@ final class Records
             'json' => ['management_actions', 'snapshot'],
             'text' => ['title'],
         ],
+        'customers' => [
+            'table' => 'customers',
+            'fields' => ['id' => 'id', 'name' => 'name', 'province' => 'province', 'segment' => 'segment', 'relationshipManager' => 'relationship_manager', 'notes' => 'notes', 'createdAt' => 'created_at', 'updatedAt' => 'updated_at'],
+            'json' => [],
+            'text' => ['province'],
+        ],
         'contracts' => [
             'table' => 'contracts',
-            'fields' => ['id' => 'id', 'ref' => 'ref', 'province' => 'province', 'client' => 'client', 'status' => 'status', 'steps' => 'steps', 'routing' => 'routing', 'notes' => 'notes', 'createdAt' => 'created_at', 'updatedAt' => 'updated_at'],
+            'fields' => ['id' => 'id', 'ref' => 'ref', 'customerId' => 'customer_id', 'status' => 'status', 'steps' => 'steps', 'notes' => 'notes', 'createdAt' => 'created_at', 'updatedAt' => 'updated_at'],
             'json' => ['steps'],
-            'text' => ['province', 'status'],
+            'text' => ['status'],
         ],
         'views' => [
             'table' => 'saved_views',

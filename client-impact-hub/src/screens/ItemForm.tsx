@@ -189,7 +189,8 @@ export function ItemForm({ id }: { id?: string }) {
           {f.clientScope === "Named clients" && (
             <div>
               <span className="lbl">Clients</span>
-              <MultiPick label="Clients" options={refs.clients} value={f.clients} onChange={(v) => up({ clients: v })} onAdd={addTo("clients")} />
+              <MultiPick label="Clients" options={[...new Set([...hub.data.customers.map((c) => c.name), ...refs.clients])].sort((a, b) => a.localeCompare(b))} value={f.clients} onChange={(v) => up({ clients: v })} />
+              <span className="mt-1.5 block text-[12.5px] text-ink-3">Customers are created in Customers.</span>
               {e("clients") && <span className="mt-1 block text-[12.5px] text-crit">{e("clients")}</span>}
             </div>
           )}

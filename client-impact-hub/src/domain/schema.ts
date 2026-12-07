@@ -70,11 +70,21 @@ export const ReviewSchema = z.object({
 
 const StepSchema = z.object({ state: z.enum(STEP_STATES), date: iso.optional(), note: z.string().optional() });
 
+export const CustomerSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1, "Customer name is required"),
+  province: z.string(),
+  segment: z.string().optional(),
+  relationshipManager: z.string().optional(),
+  notes: z.string().optional(),
+  createdAt: iso,
+  updatedAt: iso,
+});
+
 export const ContractSchema = z.object({
   id: z.string().min(1),
   ref: z.number().int().positive(),
-  province: z.string(),
-  client: z.string().min(1, "Client is required"),
+  customerId: z.string().min(1, "Customer is required"),
   steps: z.object({ prospection: StepSchema, risk: StepSchema, compliance: StepSchema, legal: StepSchema }),
   status: z.string(),
   notes: z.string().optional(),
@@ -118,6 +128,7 @@ export const DataSetSchema = z.object({
   journal: z.array(JournalSchema),
   actions: z.array(ActionSchema),
   reviews: z.array(ReviewSchema),
+  customers: z.array(CustomerSchema).default([]),
   contracts: z.array(ContractSchema).default([]),
   refs: RefListsSchema,
   settings: SettingsSchema,

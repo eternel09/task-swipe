@@ -54,6 +54,8 @@ export class ApiRepository implements Repository {
   addJournal: Repository["addJournal"] = async (journal) => void (journal.length && (await this.call("POST", "journal", { journal })));
   putActions: Repository["putActions"] = async (actions) => void (actions.length && (await this.call("POST", "actions", { actions })));
   deleteActions: Repository["deleteActions"] = async (ids) => void (await this.call("POST", "actions/delete", { ids }));
+  putCustomers: Repository["putCustomers"] = async (customers) => void (customers.length && (await this.call("POST", "customers", { customers })));
+  deleteCustomers: Repository["deleteCustomers"] = async (ids) => void (await this.call("POST", "customers/delete", { ids }));
   putContracts: Repository["putContracts"] = async (contracts) => void (contracts.length && (await this.call("POST", "contracts", { contracts })));
   deleteContracts: Repository["deleteContracts"] = async (ids) => void (await this.call("POST", "contracts/delete", { ids }));
   putReview: Repository["putReview"] = async (r) => void (await this.call("PUT", `reviews/${encodeURIComponent(r.id)}`, r));

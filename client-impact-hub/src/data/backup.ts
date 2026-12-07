@@ -1,5 +1,6 @@
 import { BackupSchema, explainZod } from "../domain/schema";
 import type { DataSet } from "../domain/types";
+import { adoptLegacyContracts } from "../domain/customers";
 import { normalizeItem } from "../domain/ops";
 import { nowIso } from "../domain/util";
 
@@ -17,6 +18,13 @@ export function parseBackup(text: string): DataSet {
   } catch {
     throw new Error("This file is not valid JSON. Choose a backup file exported from Client Impact Hub (Settings, Back up to JSON).");
   }
+  // Backups made before customers had their own record: build the records from the contracts.
+  const legacy = (raw as { data?: { contracts?: unknown[]; customers?: unknown[] } } | null)?.data;
+  if (legacy && Array.isArray(legacy.contracts)) {
+    const a = adoptLegacyContracts({ customers: (legacy.customers ?? []) as never, contracts: legacy.contracts as never });
+    legacy.customers = a.customers;
+    legacy.contracts = a.contracts;
+  }
   const res = BackupSchema.safeParse(raw);
   if (!res.success) {
     throw new Error(`This file is not a usable Client Impact Hub backup (${explainZod(res.error)}). Nothing was changed.`);
@@ -31,5 +39,6 @@ export function parseBackup(text: string): DataSet {
     items: d.items.map((i) => ({ ...normalizeItem(i), updatedAt: i.updatedAt })),
     journal: d.journal.filter((j) => ids.has(j.itemId)),
     actions: d.actions.filter((a) => ids.has(a.itemId)),
+    contracts: d.contracts.filter((c) => d.customers.some((k) => k.id === c.customerId)),
   };
 }

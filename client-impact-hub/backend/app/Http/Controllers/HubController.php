@@ -6,6 +6,7 @@ use App\Hub\HubStore;
 use App\Hub\Rules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -51,9 +52,35 @@ class HubController extends Controller
         return $this->done();
     }
 
+    public function putCustomers(Request $request): JsonResponse
+    {
+        $data = $this->check($request, ['customers' => ['present', 'array']] + Rules::customer('customers.*'));
+        $this->store->upsert('customers', $data['customers']);
+
+        return $this->done();
+    }
+
+    public function deleteCustomers(Request $request): JsonResponse
+    {
+        $data = $this->check($request, ['ids' => ['present', 'array', 'max:5000'], 'ids.*' => ['string', 'max:64']]);
+        // A customer with contracts cannot be removed: the contracts read their data from it.
+        if (DB::table('contracts')->whereIn('customer_id', $data['ids'])->exists()) {
+            return response()->json(['error' => 'This customer still has contracts. Delete or reassign them first. Nothing was deleted.'], 409);
+        }
+        $this->store->delete('customers', $data['ids']);
+
+        return $this->done();
+    }
+
     public function putContracts(Request $request): JsonResponse
     {
         $data = $this->check($request, ['contracts' => ['present', 'array']] + Rules::contract('contracts.*'));
+        $known = DB::table('customers')->whereIn('id', array_column($data['contracts'], 'customerId'))->pluck('id')->all();
+        foreach ($data['contracts'] as $contract) {
+            if (! in_array($contract['customerId'], $known, true)) {
+                return response()->json(['error' => "Contract {$contract['ref']} refers to a customer that has no record. Create the customer in Customers first. Nothing was saved."], 422);
+            }
+        }
         $this->store->upsert('contracts', $data['contracts']);
 
         return $this->done();
@@ -126,7 +153,9 @@ class HubController extends Controller
             $data[$kind] = array_values(array_filter($data[$kind], fn ($r) => isset($ids[$r['itemId']])));
         }
         $data['views'] ??= [];
-        $data['contracts'] ??= [];
+        $data['customers'] ??= [];
+        $customers = array_flip(array_column($data['customers'], 'id'));
+        $data['contracts'] = array_values(array_filter($data['contracts'] ?? [], fn ($c) => isset($customers[$c['customerId']])));
     }
 
     private function done(): JsonResponse

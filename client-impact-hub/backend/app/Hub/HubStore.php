@@ -45,10 +45,10 @@ class HubStore
     public function replaceAll(array $data): void
     {
         DB::transaction(function () use ($data) {
-            foreach (['saved_views', 'reviews', 'contracts', 'actions', 'journal_entries', 'items', 'hub_settings'] as $table) {
+            foreach (['saved_views', 'reviews', 'contracts', 'customers', 'actions', 'journal_entries', 'items', 'hub_settings'] as $table) {
                 DB::table($table)->delete();
             }
-            foreach (['items', 'journal', 'actions', 'reviews', 'contracts', 'views'] as $kind) {
+            foreach (['items', 'journal', 'actions', 'reviews', 'customers', 'contracts', 'views'] as $kind) {
                 $this->upsert($kind, $data[$kind] ?? []);
             }
             $this->saveSetting('refs', $data['refs']);

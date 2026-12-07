@@ -2,7 +2,7 @@
 import { deriveStatus } from "./lifecycle";
 import type { Action, Attention, DataSet, ImpactNature, Item, ItemType, JournalEntry, Priority, RefLists, Review } from "./types";
 import { DEFAULT_SETTINGS, DRC_PROVINCES } from "./types";
-import { demoContracts } from "./contracts";
+import { demoOnboarding } from "./contracts";
 import { addDays, isoDay, uid } from "./util";
 
 interface Seed {
@@ -140,5 +140,5 @@ export function buildDemo(today = isoDay()): DataSet {
     mk(-35, r2, ["Confirm accountable owners and target dates for all open items.", "Prioritize CR finalization for the reporting enhancements.", "Review progress every two weeks until the backlog is reduced."]),
     mk(-14, r3, ["Confirm accountable owners and target dates for the items still missing them.", "Escalate the SWIFT payments issue until service stability is confirmed.", "Prioritize CR finalization, UAT and regression testing, and go-live decisions.", "Review progress every two weeks until the open-item backlog is materially reduced."]),
   ];
-  return { items, journal, actions, reviews, contracts: demoContracts(today), refs: structuredClone(DEMO_REFS), settings: { ...DEFAULT_SETTINGS, bankName: "Banque Démo" }, views: [] };
+  return { items, journal, actions, reviews, ...demoOnboarding(today), refs: structuredClone(DEMO_REFS), settings: { ...DEFAULT_SETTINGS, bankName: "Banque Démo" }, views: [] };
 }
