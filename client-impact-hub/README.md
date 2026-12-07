@@ -51,9 +51,9 @@ L'écran *Contracts* suit chaque contrat à travers quatre étapes de validation
 L'import Excel (bouton *Import Excel*, ou fichier déposé sur la page) attend une ligne d'en-têtes `N°`, `PROVINCE`, `CLIENT`, `VISITE DE PROSPECTION`, `EVALUATION DE RISQUE`, `AVIS CONFORMITE`, `AVIS JURIDIQUE`, `STATUS`.
 
 - **Colonnes d'étape** : « OK » (ou une date, « favorable », « fait ») donne *Cleared* ; une cellule vide donne *Pending* ; « en cours » donne *In progress* ; « défavorable » donne *Rejected*. Tout autre texte est conservé en note et l'étape est marquée « à vérifier ».
-- **Colonne STATUS** : « CONTRAT VALIDE » devient *Contract validated*, « RELATION CLOTUREE » devient *Relationship closed*. Un circuit avec des flèches (« LEGAL→AML→FISCALITE », « RM … →CLIENT ») signifie que le contrat est *In progress* : le circuit est conservé dans le champ « Currently with, then next », pas comme statut.
+- **Colonne STATUS** : le texte est repris tel quel comme statut du contrat. Les valeurs inconnues sont ajoutées à la liste des statuts.
 
-L'export réécrit la feuille dans le même format (« OK », « CONTRAT VALIDE », circuits avec flèches).
+L'export réécrit la feuille dans le même format (« OK » dans les étapes, statut tel quel).
 
 Provinces et statuts de contrat sont des listes modifiables dans *Settings → Referentials*.
 

@@ -153,13 +153,10 @@ class HubApiTest extends TestCase
 
         $contract = $demo['contracts'][1];
         $contract['steps']['legal'] = ['state' => 'Cleared', 'date' => '2026-12-05', 'note' => 'Avis favorable.'];
-        $contract['status'] = 'Contract validated';
-        unset($contract['routing']);
+        $contract['status'] = 'Signed';
         $this->postJson('/api/contracts', ['contracts' => [$contract]])->assertOk();
         $loaded = collect($this->getJson('/api/data')->json('contracts'))->firstWhere('id', $contract['id']);
-        $this->assertSame('Contract validated', $loaded['status']);
-        $this->assertArrayNotHasKey('routing', $loaded);
-        $this->assertSame('Compliance → Legal', collect($this->getJson('/api/data')->json('contracts'))->firstWhere('client', 'Transports Mbila')['routing']);
+        $this->assertSame('Signed', $loaded['status']);
         $this->assertEquals(['state' => 'Cleared', 'date' => '2026-12-05', 'note' => 'Avis favorable.'], $loaded['steps']['legal']);
         $this->assertDatabaseCount('contracts', count($demo['contracts']));
 
@@ -183,7 +180,7 @@ class HubApiTest extends TestCase
         $loaded = $this->getJson('/api/data')->json();
         $this->assertSame([], $loaded['contracts']);
         $this->assertContains('Kinshasa', $loaded['refs']['provinces']);
-        $this->assertContains('Contract validated', $loaded['refs']['contractStatuses']);
+        $this->assertContains('Signed', $loaded['refs']['contractStatuses']);
     }
 
     public function test_the_front_end_is_served_with_security_headers(): void

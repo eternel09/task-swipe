@@ -120,15 +120,10 @@ export interface Contract {
   client: string;
   steps: Record<ContractStepKey, ContractStep>;
   status: string;
-  /** While in progress: who holds the file and where it goes next, e.g. "Legal → AML → Tax". */
-  routing?: string;
   notes?: string;
   createdAt: string;
   updatedAt: string;
 }
-
-/** Status values the hub understands out of the box (the list stays editable in Settings). */
-export const CONTRACT_STATUS = { progress: "In progress", validated: "Contract validated", closed: "Relationship closed" } as const;
 
 export interface RefLists {
   provinces: string[];
@@ -201,7 +196,7 @@ export const DRC_PROVINCES = [
 
 export const DEFAULT_REFS: RefLists = {
   provinces: [...DRC_PROVINCES],
-  contractStatuses: [CONTRACT_STATUS.progress, CONTRACT_STATUS.validated, CONTRACT_STATUS.closed],
+  contractStatuses: ["In progress", "Signed", "On hold", "Rejected"],
   domains: ["Cash Management", "Commerce International"],
   products: [],
   teams: ["IT", "Business", "Operations", "Risk", "Data", "RM", "Commerce International"],

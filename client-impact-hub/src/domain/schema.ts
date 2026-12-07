@@ -77,7 +77,6 @@ export const ContractSchema = z.object({
   client: z.string().min(1, "Client is required"),
   steps: z.object({ prospection: StepSchema, risk: StepSchema, compliance: StepSchema, legal: StepSchema }),
   status: z.string(),
-  routing: z.string().optional(),
   notes: z.string().optional(),
   createdAt: iso,
   updatedAt: iso,
